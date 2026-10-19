@@ -26,7 +26,7 @@ IDLE = {"streaming": False, "live_tps": None, "live_tps_estimated": None}
 
 
 def test_usage_frame_carries_main_tui_usage_with_the_live_stream_rate():
-    from gateway.session_usage import usage_frame
+    from gateway.session_usage import agent_usage_frame as usage_frame
     from tui_gateway.contracts.registry import EVENTS
     agent = _agent()
     agent._stream_velocity = _Velocity(STREAMING)
@@ -42,7 +42,7 @@ def test_usage_frame_carries_main_tui_usage_with_the_live_stream_rate():
 
 
 def test_usage_frame_omits_the_stream_rate_for_an_agent_that_never_streamed():
-    from gateway.session_usage import usage_frame
+    from gateway.session_usage import agent_usage_frame as usage_frame
     usage = usage_frame(_agent())["usage"]
     assert "streaming" not in usage and "live_tps" not in usage
 
@@ -55,9 +55,10 @@ def test_each_api_step_frame_is_what_the_desktop_reads():
     assert frame["api_calls"] == 2 and frame["usage"]["context_percent"] == 1 and frame["usage"]["calls"] == 2
 
 
-def test_completion_prefers_the_recorded_frame_with_the_stream_rate_cleared():
-    """The turn-end frame (``streaming: false``) is what ``message.complete.usage`` carries: the Desktop
-    merges usage ticks, so a final usage without the cleared rate would keep painting the last ``t/s``."""
+def test_turn_end_frame_clears_the_stream_rate_before_the_completion():
+    """The turn-end frame carries ``streaming: false`` and lands before ``message.complete``: the
+    Desktop merges usage ticks, so that frame is what stops it painting the last ``t/s``. The
+    completion's ``usage`` stays upstream's projection of the recorded counters."""
     from gateway.session_results import execution_result
     from gateway.session_settlement_recovery import completion_payload
     from gateway.session_usage import publish_usage
@@ -71,9 +72,10 @@ def test_completion_prefers_the_recorded_frame_with_the_stream_rate_cleared():
         publish_usage(turn, agent, record=True)
     finally:
         execution_result.reset(token)
+    final = published[-1][1]["usage"]
+    assert final["streaming"] is False and final["live_tps"] is None
     complete = completion_payload({"admission_id": "a1", "request_id": "r1"}, {"outcome": "completed"}, "hi", captured)
-    assert complete["usage"] == published[-1][1]["usage"]
-    assert complete["usage"]["streaming"] is False and complete["usage"]["live_tps"] is None
+    assert complete["usage"] == {key: value for key, value in final.items() if key not in IDLE}
     assert complete["usage"]["avg_tps"] == 10.0 and complete["usage"]["context_used"] == 900
 
 
@@ -128,7 +130,7 @@ def test_ticker_survives_a_broken_agent_and_a_none_ticker_stops_quietly():
     stop_usage_ticker(ticker)
     assert not ticker[1].is_alive()
     # A broken rate reader drops the rate, never the frame: the counters still reach the bar.
-    from gateway.session_usage import usage_frame
+    from gateway.session_usage import agent_usage_frame as usage_frame
     assert "live_tps" not in usage_frame(agent)["usage"] and usage_frame(agent)["usage"]["calls"] == 2
     stop_usage_ticker(None)
 

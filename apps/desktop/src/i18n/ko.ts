@@ -330,6 +330,8 @@ export const ko = defineLocale({
       '이 대화는 작업 중입니다. 현재 턴이 끝나고 MCP가 다시 로드되거나 대화를 다시 열면 MCP 변경 사항이 적용됩니다',
     mcpReloadNotInChat: server => `이 대화에서는 ${server}이(가) 활성화되어 있지 않습니다`,
     mcpReloadUnavailable: servers => `연결하지 못함: ${servers}`,
+    compactedTurnUnavailable: '이 메시지는 대화를 압축할 때 요약되어 더 이상 복원하거나 수정할 수 없습니다.',
+    staleTurnUnavailable: '이 메시지는 더 이상 이 대화 기록에 없습니다.',
     sessionCommands: {
       undoUsage: '사용법: /undo [N]',
       undoNothing: '되돌릴 내용이 없습니다',
@@ -344,7 +346,11 @@ export const ko = defineLocale({
       queued: preview => `대기열에 추가함: "${preview}"`,
       queueFailed: '메시지를 대기열에 넣지 못했습니다',
       countOne: count => `대기 중인 메시지 ${count}개`,
-      countOther: count => `대기 중인 메시지 ${count}개`
+      countOther: count => `대기 중인 메시지 ${count}개`,
+      queueEditKeptTitle: '대기 중인 메시지를 바꾸지 않았습니다',
+      queueEditKept: '수정 내용을 저장하기 전에 메시지가 시작되었거나 거부되었습니다. 수정한 내용은 작성란에 있습니다.',
+      queueEditUnconfirmedTitle: '수정이 확인되지 않았습니다',
+      queueEditUnconfirmed: 'Hermes가 수정을 확인하지 못했습니다. 다시 저장하면 같은 수정을 다시 시도하며, 두 번 대기열에 들어가지 않습니다.'
     }
   },
 
@@ -2471,6 +2477,11 @@ export const ko = defineLocale({
     destinationChanged: '설치 위치가 바뀌었습니다. 이 창을 닫고 설치 링크를 다시 여세요.',
     installed: '설치됨',
     source: '출처'
+  },
+  gatewayGroupOpen: {
+    opening: '게이트웨이 그룹 대화 여는 중…',
+    lookupFailed: '게이트웨이에서 이 그룹 대화를 찾지 못했습니다. 다시 시도하세요.',
+    missing: '이 게이트웨이 그룹 대화는 더 이상 없습니다.'
   },
   skills: {
     tabSkills: '스킬',
@@ -5103,6 +5114,14 @@ export const ko = defineLocale({
         SESSION_NOT_OWNED: {
           body: '이 대화는 지금 다른 Hermes 창이나 터미널에서 열려 있습니다. 그곳에서 닫은 뒤 메시지를 다시 보내거나 여기서 새 대화를 시작하세요.',
           title: '이 대화가 다른 곳에서 열려 있습니다'
+        },
+        SESSION_OWNER_BUSY: {
+          body: '이 대화에서 다른 턴이 실행 중이라 메시지를 대기열에 넣지 못했습니다. 아무것도 보내지 않았습니다. 그 턴이 끝나면 다시 시도하세요.',
+          title: '이 대화에서 Hermes가 작업 중입니다'
+        },
+        SESSION_OWNER_UNCONFIRMED: {
+          body: '게이트웨이가 메시지를 제때 확인하지 못했습니다. 대기열에 들어갔다면 앞선 턴이 끝나거나 정리된 뒤 실행됩니다. 다시 보내기 전에 대화를 확인하세요.',
+          title: '메시지가 이미 대기열에 들어갔을 수 있습니다'
         },
         auth: {
           body: provider =>
