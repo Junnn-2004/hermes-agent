@@ -120,7 +120,10 @@ export const CANONICAL_GROUP_LOCALES = {
     turnCancelled: '턴 취소됨',
     turnDeferred: '턴 보류됨',
     memberUnavailable: '멤버를 사용할 수 없음',
-    members: '멤버'
+    members: '멤버',
+    memberWorking: '작업 중',
+    memberQueued: '대기 중',
+    groupWorking: '그룹이 작업 중입니다…'
   },
   zh: {
     roomStopped: '群组已停止',

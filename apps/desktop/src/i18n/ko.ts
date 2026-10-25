@@ -74,6 +74,8 @@ export const ko = defineLocale({
     skip: '설정 건너뛰기',
     skipTip: '안내 설정을 끝내고 새 대화를 엽니다.',
     skipFailed: '설정을 건너뛰지 못했습니다',
+    slashOffTitle: '설정 중에는 슬래시 명령을 사용할 수 없습니다',
+    slashOffBody: '설정이 끝나면 평소처럼 작동합니다.',
     localModel: {
       title: '이 컴퓨터에서 모델을 로컬로 실행할 수 있습니다',
       text: (model, size) =>
@@ -328,7 +330,6 @@ export const ko = defineLocale({
       '이 서버가 이 메시지의 이전 전송을 확인하지 못했습니다. 이미 실행되었을 수 있으니 다시 보내기 전에 대화를 확인하세요.',
     mcpReloadDeferred:
       '이 대화는 작업 중입니다. 현재 턴이 끝나고 MCP가 다시 로드되거나 대화를 다시 열면 MCP 변경 사항이 적용됩니다',
-    mcpReloadNotInChat: server => `이 대화에서는 ${server}이(가) 활성화되어 있지 않습니다`,
     mcpReloadUnavailable: servers => `연결하지 못함: ${servers}`,
     compactedTurnUnavailable: '이 메시지는 대화를 압축할 때 요약되어 더 이상 복원하거나 수정할 수 없습니다.',
     staleTurnUnavailable: '이 메시지는 더 이상 이 대화 기록에 없습니다.',
@@ -2601,12 +2602,7 @@ export const ko = defineLocale({
       agentBlurb: '선택한 프로필의 에이전트를 확장합니다(도구, 훅, 제공업체). 게이트웨이를 다시 시작하면 적용됩니다.',
       agentTitle: '에이전트 플러그인',
       alreadyInstalled: name => `${name}은(는) 이미 이 프로필에 설치되어 있습니다.`,
-      catalogBrowse: '둘러보기',
-      catalogHide: '카탈로그 둘러보기 숨기기',
-      catalogHint:
-        '플러그인에서 "+ 이 에이전트에 추가"를 누르세요. 검토된 항목은 고정된 커밋으로 선택한 프로필에 설치됩니다. 에이전트+데스크톱 묶음 플러그인은 양쪽 모두 제공합니다.',
       catalogProvenance: sha => `Hermes 카탈로그에서 설치함${sha ? `(고정 ${sha})` : ''}.`,
-      catalogTitle: '플러그인 카탈로그',
       deepLinkCatalogInvalidName: '링크의 카탈로그 이름이 없거나 올바르지 않습니다.',
       deepLinkCatalogUnavailable: 'Hermes 플러그인 카탈로그를 불러오지 못했습니다. 연결을 확인하고 링크를 다시 여세요.',
       deepLinkCatalogUnknown: name =>
@@ -2622,6 +2618,19 @@ export const ko = defineLocale({
       empty: '이 프로필에 설치된 에이전트 플러그인이 없습니다.',
       emptyAll: '아직 플러그인이 없습니다.',
       emptyHint: '아래 카탈로그를 둘러보고 검토된 플러그인을 클릭 한 번으로 설치하세요.',
+      folderAccess: {
+        title: '폴더 접근 권한',
+        hint: name => `${name}은(는) 이 폴더들의 파일을 읽고 바꿀 수 있습니다. 권한 취소는 즉시 적용됩니다.`,
+        revoke: '취소',
+        revokeLabel: path => `${path} 접근 권한 취소`,
+        revoked: (name, path) => `${name}은(는) 더 이상 ${path}을(를) 사용할 수 없습니다.`,
+        revokeFailed: name => `${name}의 폴더 접근 권한을 취소하지 못했습니다`,
+        pickerTitle: name => `${name}에 허용할 폴더 선택`,
+        pickerButton: '접근 허용',
+        refusedProtected: name =>
+          `${name}은(는) 이 폴더를 사용할 수 없습니다. Hermes 설정, 키 또는 플러그인 데이터가 들어 있습니다. 해당 항목이 없는 폴더를 선택하세요.`,
+        loadFailed: name => `${name}과(와) 공유된 폴더를 불러오지 못했습니다.`
+      },
       halfAgent: '에이전트',
       halfAgentIn: profile => `${profile}의 에이전트`,
       halfDesktop: '데스크톱',
@@ -2640,6 +2649,21 @@ export const ko = defineLocale({
       pinnedBadge: sha => `고정 @ ${sha}`,
       pinnedProvenance: sha => `커밋 ${sha}에 고정됨. 새 고정 값으로 다시 설치할 때까지 업데이트가 거부됩니다.`,
       portableBadge: '이식 가능',
+      previewScriptPromptTitle: plugin => `${plugin}이(가) 이 페이지에서 스크립트를 실행하도록 허용할까요?`,
+      previewScriptPromptBody: (plugin, origin) =>
+        `${plugin}이(가) 미리보기 브라우저의 ${origin}에서 JavaScript를 실행하려고 합니다.`,
+      previewScriptPromptRisk:
+        '스크립트는 로그인된 계정의 페이지를 포함해 해당 사이트의 모든 내용을 읽고 바꿀 수 있습니다.',
+      previewScriptPromptRevokeHint:
+        '이 사이트에만 적용됩니다. 기능 ▸ 플러그인에서 언제든 권한을 취소할 수 있습니다.',
+      previewScriptAllow: '이 사이트에서 허용',
+      previewScriptDeny: '허용 안 함',
+      previewScriptAccessLabel: '페이지 스크립트',
+      previewScriptAccessNone: '페이지에서 스크립트를 실행하기 전에 확인합니다',
+      previewScriptRevoke: origin => `${origin} 접근 권한 취소`,
+      previewScriptRevoked: (plugin, origin) => `${plugin}은(는) 더 이상 ${origin}에서 스크립트를 실행할 수 없습니다.`,
+      previewScriptRevokeUnsaved: (plugin, origin) =>
+        `변경 사항을 저장하지 못해 Hermes를 다시 시작할 때까지만 유지됩니다. 지금 당장은 ${origin}에서 ${plugin}이(가) 차단됩니다.`,
       serverStates: {
         app_not_running: '앱이 실행 중이 아님',
         connected: '연결됨',
@@ -2681,9 +2705,17 @@ export const ko = defineLocale({
       updateConsentConfirm: '업데이트 적용',
       updateConsentTitle: name => `${name}이(가) 추가 권한을 요청합니다`,
       updateFailed: name => `${name}을(를) 업데이트하지 못했습니다`,
+      updateScanBlocked: name =>
+        `보안 검사에서 ${name} 업데이트를 차단했습니다(위험 판정). 이 차단은 무시할 수 없습니다.`,
+      updateScanBody: (name, count) =>
+        `${name} 업데이트가 주의 판정을 받았습니다(발견 항목 ${count}개). 모든 업데이트는 보안 검사를 거칩니다. 출처를 신뢰할 때만 적용하세요:`,
+      updateScanConfirm: '그래도 업데이트',
+      updateScanMore: count => `+ ${count}개 더`,
+      updateScanTitle: name => `보안 검사에서 ${name}을(를) 표시했습니다`,
       updateToPin: sha => `${sha}(으)로 업데이트`,
       updated: name =>
-        `${name}을(를) 현재 카탈로그 고정 값으로 업데이트했습니다. 적용하려면 게이트웨이를 다시 시작하세요.`
+        `${name}을(를) 현재 카탈로그 고정 값으로 업데이트했습니다. 적용하려면 게이트웨이를 다시 시작하세요.`,
+      updatedGit: name => `${name}을(를) 최신 커밋으로 업데이트했습니다.`
     },
     tabPlugins: '플러그인'
   },
@@ -4003,43 +4035,6 @@ export const ko = defineLocale({
     snippetsDesc: '작성란에 넣을 시작 프롬프트를 선택하세요.',
     dropFiles: '파일을 놓아 첨부',
     dropSession: '놓아서 이 채팅 연결',
-    mcpSuggestions: {
-      label: server => `${server} 추가`,
-      tip: keyword => `“${keyword}” 언급을 바탕으로 제안했습니다. 클릭하여 연결하세요.`,
-      connecting: server => `${server} 연결 중…`,
-      cancelTip: '클릭하여 취소',
-      added: server => `${server} 추가됨`,
-      addedTip: '연결되었습니다. 이 채팅에서 해당 도구를 사용할 수 있습니다.',
-      connectFailed: server => `${server}에 연결하지 못했습니다`
-    },
-    skillSuggestions: {
-      label: skill => `스킬 사용: ${skill}`,
-      tip: skill => `“${skill}” 스킬을 언급했습니다. 클릭하면 해당 스킬을 먼저 사용합니다.`,
-      done: skill => `/${skill} 추가됨`,
-      doneTip: '메시지를 보내면 스킬을 불러옵니다.'
-    },
-    githubSuggestions: {
-      label: 'GitHub 설정',
-      tip: '여기서는 gh CLI 스킬을 통해 GitHub를 사용합니다. 클릭하여 계정을 연결하세요.',
-      done: '/github-auth 추가됨',
-      doneTip: '메시지를 보내면 에이전트가 GitHub 로그인 절차를 안내합니다.'
-    },
-    repairSuggestions: {
-      label: server => `${server} 다시 연결`,
-      tip: server => `${server} 호출이 방금 연결 오류로 실패했습니다.`,
-      working: server => `${server}에 다시 연결하는 중…`,
-      workingTip: '클릭하여 취소',
-      done: server => `${server}에 다시 연결됨`,
-      doneTip: '새 자격 증명이 이 채팅에 적용되었습니다.',
-      failed: server => `${server}에 다시 연결하지 못했습니다`
-    },
-    cronSuggestions: {
-      label: '이 작업 예약',
-      tip: phrase => `반복 작업으로 보이는 문구입니다: “${phrase}”. 일정에 따라 실행해 보세요.`,
-      prefix: '다음 내용으로 예약 작업을 설정하세요:',
-      done: '예약 대상으로 표시됨',
-      doneTip: '메시지를 보내면 에이전트가 작업을 만듭니다.'
-    },
     snippets: {
       codeReview: {
         label: '코드 검토',
@@ -5251,6 +5246,22 @@ export const ko = defineLocale({
         upstream_rate_limit: {
           body: provider => `${provider}이(가) 지금 요청을 제한하고 있습니다. 1분쯤 기다린 뒤 다시 시도하세요.`,
           title: 'AI 서비스가 바쁩니다'
+        },
+        cron_session_read_only: {
+          title: '이 대화는 예약된 작업 전용입니다',
+          body: '해당 작업만 실행하는 대화이므로 메시지가 실행되지 않았습니다. 메시지를 보내려면 새 대화를 시작하세요.'
+        },
+        workspace_unavailable: {
+          title: '이 대화의 작업 폴더가 사라졌습니다',
+          body: '이 대화가 사용하던 폴더가 이동되었거나 삭제되어 메시지가 실행되지 않았습니다. 폴더를 다시 만들거나 프로젝트로 이동 기능으로 다른 폴더를 지정한 뒤 다시 시도하세요.'
+        },
+        launch_credentials_unavailable: {
+          title: '이 대화의 API 키가 변경되었습니다',
+          body: '이 대화를 시작할 때 사용한 API 키가 이후 변경되었거나 삭제되어 메시지가 전송되지 않았습니다. 열려 있는 대화는 스스로 다른 키로 전환하지 않습니다. 현재 키를 사용하려면 새 세션을 시작하세요.'
+        },
+        usage_window: {
+          title: '포함된 사용량을 모두 사용했습니다',
+          body: '요금제에 포함된 사용량을 초기화 시점까지 모두 썼습니다. 계속하려면 /topup에서 크레딧을 충전하세요.'
         }
       },
       errorCompressConversation: '대화 압축',
@@ -6112,15 +6123,14 @@ export const ko = defineLocale({
       `Nous 서비스가 바빠 Hermes가 로그인을 마치지 못했습니다. ${wait} 뒤 다시 시도하세요. 그동안 대화는 그대로 남아 있습니다.`,
     busyHeading: '거의 다 됐습니다',
     change: '변경',
-    codeBody: '로그인을 마치려면 브라우저에 이 코드를 입력하세요.',
     completedBody: '이제 계정으로 추론과 도구를 사용할 수 있습니다.',
-    copyLink: '링크 복사',
     defaultModel: '기본 모델',
     didNotComplete: '로그인이 끝나지 않았습니다',
     dismiss: '닫기',
     doNotShare: '이 코드를 공유하지 마세요.',
     done: '완료',
     errorBody: '로그인이 끝나지 않았습니다. 준비되면 언제든 다시 시도하세요.',
+    finishInBrowser: '브라우저에서 마무리',
     finishingBody: '브라우저에서 승인되었습니다. 계정 토큰을 받는 중입니다.',
     finishingHeading: '로그인 마무리 중…',
     notNow: '나중에',
@@ -6130,16 +6140,16 @@ export const ko = defineLocale({
       notNow: '나중에',
       signIn: '로그인'
     },
+    openConnectors: '커넥터 열기',
     openModelPicker: '모델 선택기 열기',
+    openPageAgain: '페이지 다시 열기',
     otherProviders: '다른 제공업체',
     providerName: 'Nous',
     providerRowPitch: 'Nous 계정으로 로그인하면 더 많은 모델과 도구를 쓸 수 있습니다.',
     providerRowTitle: 'Nous · 무료 등급',
     readyCaption: '무료 · 커넥터 포함',
     readyTitle: 'Hermes가 준비되었습니다.',
-    rejectedBody: '괜찮습니다. 계속 무료 Nous 서비스를 쓰고 있습니다. 준비되면 언제든 로그인하세요.',
-    retiredBody:
-      '로그인이 끝나기 전에 대화가 끝났습니다. Hermes가 새 대화를 시작하니, 준비되면 언제든 다시 로그인하세요.',
+    reconnect: '다시 연결',
     settingUp: '무료 추론 설정 중…',
     setupFailed: {
       gateClosed:
@@ -6164,12 +6174,10 @@ export const ko = defineLocale({
     signInHeading: 'Nous 계정으로 로그인하면 더 많은 모델과 도구를 쓸 수 있습니다.',
     signInInstead: '대신 Nous 계정으로 로그인',
     signedIn: '로그인했습니다.',
-    signedInAs: email => `${email}(으)로 로그인됨`,
-    startAgain: '다시 시작',
+    signedInAsLabel: '로그인 계정',
     statusLabel: model => `Nous · ${model}`,
     stripBody: '모델 선택기를 열어 써 보거나 Nous 계정으로 로그인하세요.',
     stripTitle: '이제 무료 Nous 추론과 커넥터를 사용할 수 있습니다.',
-    supersededBody: '새 로그인 코드가 이 코드를 대체했습니다. 가장 최근 코드를 쓰거나 다시 시작하세요.',
     timedOutBody: '준비되면 언제든 다시 시작하세요. 계속 무료 Nous 서비스를 쓰고 있습니다.',
     timedOutHeading: '로그인 링크가 만료되었습니다',
     tryAgain: '다시 시도',
@@ -6225,8 +6233,6 @@ export const ko = defineLocale({
     you: '나'
   },
   sharedMetrics: {
-    collectDesc: '횟수만 세며 이 컴퓨터에 보관합니다. 메시지, 파일, 경로, 오류 텍스트는 절대 수집하지 않습니다.',
-    collectLabel: '사용 통계 수집',
     collectedActivity: '대화: 길이, 결과, 오류 유형, 하루 활동 시간',
     collectedMachine: '컴퓨터: OS, RAM 범위, GPU 종류, Hermes 버전, 로컬 모델 사용 여부',
     collectedMilestones: '설정: 완료한 단계, 제공업체 연결, 스킬·플러그인·작업 수',
@@ -6238,7 +6244,6 @@ export const ko = defineLocale({
       'Hermes는 사용 방식을 셀 수 있습니다: 대화 길이, 실행된 모델과 도구, 실패한 시점. 메시지, 파일, 경로, 오류 텍스트는 절대 기록하지 않습니다.',
     consentTitle: '사용 통계를 공유할까요?',
     dialogTitle: '사용 통계',
-    local: '이 컴퓨터에만 보관',
     off: '사용 안 함',
     readDocs: '자세한 내용 읽기',
     saveFailed: '선택을 저장하지 못했습니다',
@@ -6250,7 +6255,6 @@ export const ko = defineLocale({
     share: 'Nous와 공유',
     stripBody: '횟수만 셉니다. 메시지나 파일은 절대 수집하지 않습니다.',
     stripChoices: {
-      local: '이 컴퓨터에만 보관',
       off: '사용 안 함',
       share: 'Nous와 공유'
     },

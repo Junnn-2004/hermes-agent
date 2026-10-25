@@ -620,6 +620,7 @@ const ko: BotsMessages = {
     descriptionHint: '비워 두면 봇의 이름과 설명을 바탕으로 생성합니다.',
     newChatWith: '이 봇과 새 대화',
     openBotChat: '봇 대화 열기',
+    openBotChatInNewTab: '새 탭에서 봇 대화 열기',
     openingChat: '대화 여는 중…',
     pinToTop: '맨 위에 고정',
     unpin: '고정 해제',
