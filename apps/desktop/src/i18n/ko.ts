@@ -151,6 +151,8 @@ export const ko = defineLocale({
       remoteTitle: '원격 게이트웨이 로그인이 필요합니다',
       remoteDescription:
         '원격 게이트웨이 대화가 만료되었습니다. 다시 로그인하여 연결하세요. 채팅이나 설정은 삭제되지 않습니다.',
+      webappTitle: 'Hermes에 로그인',
+      webappDescription: '이 브라우저에서 로그인하려면 이 컴퓨터에서 hermes webapp을 실행하세요.',
       retry: '다시 시도',
       repairInstall: '설치 복구',
       useLocalGateway: '로컬 게이트웨이 사용',
@@ -1338,7 +1340,45 @@ export const ko = defineLocale({
     gateway: {
       loading: '게이트웨이 설정 불러오는 중...',
       unavailableTitle: '게이트웨이 설정을 사용할 수 없습니다',
-      unavailableDesc: '데스크톱 IPC 브리지가 게이트웨이 설정을 제공하지 않습니다.',
+      unavailableDesc: '연결 설정은 실행 중인 컴퓨터의 Hermes 데스크톱 앱에서만 변경할 수 있습니다.',
+      webappHostTitle: 'Hermes 호스트',
+      webappHostDesc:
+        '웹앱은 항상 이 앱을 제공하는 Hermes 호스트를 사용합니다. 게이트웨이를 전환하거나, Hermes Cloud에 로그인하거나, 저장된 연결을 관리하려면 Hermes 데스크톱 앱을 사용하세요.',
+      webAccess: {
+        title: '웹 접속',
+        intro:
+          'Nous 계정으로 로그인해 휴대폰이나 다른 컴퓨터에서 이 컴퓨터의 Hermes를 엽니다. 로그인한 사람은 누구나 이 컴퓨터에서 명령을 실행할 수 있습니다.',
+        failed: '웹 접속 설정을 변경할 수 없습니다',
+        running: '실행 중',
+        stopped: '중지됨',
+        starting: '시작하는 중',
+        stopping: '중지하는 중',
+        restartNeeded: '재시작 필요',
+        unavailable: '사용할 수 없음',
+        notRunningDetail: '다른 기기에서 Hermes를 열려면 시작하세요.',
+        needsNous: '먼저 공급자 설정에서 Nous 계정에 로그인하세요.',
+        runningLan: '같은 네트워크의 기기에서 이 주소를 여세요.',
+        runningPublic: '설정한 URL을 통해 제공 중입니다.',
+        runningLocal: '이 컴퓨터에서만 열 수 있습니다. 다른 기기에서 열려면 중지한 뒤 다시 시작하세요.',
+        pendingOn: '저장되었습니다. 게이트웨이가 재시작되면 웹앱을 제공합니다.',
+        pendingOff: '꺼졌지만, 게이트웨이가 재시작될 때까지 웹앱이 계속 제공됩니다.',
+        unavailableDetail: reason => `게이트웨이가 웹앱을 제공할 수 없습니다: ${reason}`,
+        restartBusy:
+          '저장되었습니다. 대화가 실행 중이어서 게이트웨이를 재시작하지 않았습니다. 대화가 끝난 뒤 게이트웨이 재시작을 선택하세요.',
+        restartFailed: '저장되었지만 게이트웨이를 재시작하지 못했습니다. 다시 시도하려면 게이트웨이 재시작을 선택하세요.',
+        startTimedOut: '게이트웨이가 90초 안에 웹앱 제공을 시작하지 못했습니다.',
+        stopTimedOut: '게이트웨이가 90초 안에 웹앱 제공을 중지하지 못했습니다.',
+        start: '시작',
+        stop: '중지',
+        restartGateway: '게이트웨이 재시작',
+        modeLan: '이 네트워크',
+        modeLanDetail: url => `Wi-Fi의 기기에서 ${url} 주소를 엽니다. 신뢰할 수 있는 네트워크에서만 사용하세요.`,
+        lanUnencrypted: '연결이 암호화되지 않습니다: 같은 네트워크의 다른 사람이 주고받는 내용을 볼 수 있습니다.',
+        noLan: '이 컴퓨터에는 다른 기기에서 접근할 수 있는 네트워크 주소가 없습니다.',
+        modePublic: '내 고유 URL',
+        modePublicDetail: port =>
+          `Tailscale Serve나 터널처럼 http://127.0.0.1:${port} 주소로 전달하도록 이미 운영 중인 HTTPS 주소입니다.`
+      },
       title: '게이트웨이 연결',
       envOverride: '환경 변수 재정의',
       intro:
@@ -4826,6 +4866,11 @@ export const ko = defineLocale({
     terminalNew: '새 터미널',
     terminalCloseOthers: '다른 터미널 닫기',
     terminalCloseAll: '모두 닫기',
+    terminalDropUploadFailed: name => `${name} 업로드에 실패했습니다`,
+    terminalDropTooLargeTitle: '업로드하기에 너무 큽니다',
+    terminalDropTooLarge: (names, limit) => `파일당 최대 ${limit}까지 업로드할 수 있습니다. 업로드되지 않음: ${names}`,
+    terminalDropControlTitle: '터미널에 입력되지 않았습니다',
+    terminalDropControl: paths => `다음 이름에는 셸이 키 입력으로 처리할 제어 문자가 포함되어 있습니다: ${paths}`,
     addToChat: '채팅에 추가',
     hideIgnored: 'gitignore된 파일 숨기기',
     remotePickerCreateFolder: '폴더 만들기',
@@ -4896,6 +4941,7 @@ export const ko = defineLocale({
       sentMessage: count => `로그 항목 ${count}개${count === 1 ? '를' : '를'} 작성기에 추가했습니다`
     },
     web: {
+      embeddedPreviewHint: '일부 사이트는 내장 미리 보기를 차단합니다. 브라우저 탭에서 원본 페이지를 여세요.',
       appFailedToBoot: '미리 보기 앱을 시작하지 못했습니다',
       serverNotFound: '서버를 찾을 수 없습니다',
       remoteLoopback:
@@ -5250,6 +5296,10 @@ export const ko = defineLocale({
         cron_session_read_only: {
           title: '이 대화는 예약된 작업 전용입니다',
           body: '해당 작업만 실행하는 대화이므로 메시지가 실행되지 않았습니다. 메시지를 보내려면 새 대화를 시작하세요.'
+        },
+        session_read_only: {
+          title: '이 대화는 읽기 전용입니다',
+          body: 'Hermes가 표시할 수는 있지만 이어서 진행할 수 없는 저장된 기록이므로 메시지가 실행되지 않았습니다. 메시지를 보내려면 새 대화를 시작하세요.'
         },
         workspace_unavailable: {
           title: '이 대화의 작업 폴더가 사라졌습니다',
@@ -5787,7 +5837,7 @@ export const ko = defineLocale({
       finishInBrowser: '브라우저에서 마무리하세요',
       receiptConnected: apps => `연결됨: ${apps}`,
       receiptNone: '새로 연결된 앱이 없습니다',
-      receiptTimedOut: '5분이 지나 닫았습니다',
+      receiptTimedOut: '10분이 지나 닫았습니다',
       signInFailed: '연결하지 못했습니다. 클릭하여 다시 시도',
       suggested: '추천'
     },
