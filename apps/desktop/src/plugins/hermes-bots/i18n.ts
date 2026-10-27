@@ -849,7 +849,9 @@ const ko: BotsMessages = {
     youControl: '내가 제어 중',
     otherControls: '다른 사용자가 제어 중',
     agentControls: '봇이 제어 중',
-    controlTaken: '다른 사용자가 제어권을 가져갔습니다. 보기만 할 수 있습니다.'
+    controlTaken: '다른 사용자가 제어권을 가져갔습니다. 보기만 할 수 있습니다.',
+    needsHttps:
+      '봇 화면에는 보안 연결이 필요합니다. 이 화면을 보려면 웹앱을 HTTPS로 열거나 127.0.0.1로 가는 SSH 터널을 통해 열어 주세요.'
   },
   cron: {
     untitled: '제목 없는 작업',
