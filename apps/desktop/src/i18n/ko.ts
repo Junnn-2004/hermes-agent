@@ -1805,7 +1805,8 @@ export const ko = defineLocale({
       defaultDirTitle: '기본 프로젝트 디렉터리',
       defaultDirDesc:
         '다른 폴더를 고르지 않으면 새 대화가 이 폴더에서 시작됩니다. 설정하지 않으면 홈 디렉터리를 사용합니다.',
-      defaultDirUpdated: '기본 프로젝트 디렉터리를 업데이트했습니다. 적용하려면 새 대화(Ctrl/⌘+N)를 시작하세요',
+      defaultDirUpdated: shortcut =>
+        `기본 프로젝트 디렉터리를 업데이트했습니다. 적용하려면 새 대화${shortcut ? `(${shortcut})` : ''}를 시작하세요`,
       defaultsTo: label => `기본값: ${label}.`,
       change: '변경',
       choose: '선택',
@@ -2993,9 +2994,6 @@ export const ko = defineLocale({
       resume: '재개',
       runNow: '지금 실행',
       memoryData: '메모리 데이터',
-      memoryDataDesc: '모든 대화에 주입되는 내장 메모리 파일',
-      memoryProvider: name => `활성 제공업체: ${name}`,
-      builtinMemory: '내장',
       memoryFile: '에이전트 메모리(MEMORY.md)',
       userFile: '사용자 프로필(USER.md)',
       bytes: size => size,
@@ -3453,6 +3451,22 @@ export const ko = defineLocale({
   },
 
   cron: {
+    control: {
+      stop: '중지',
+      stopping: '중지 중…',
+      stopped: '실행이 취소되었습니다',
+      finishedFirst: '중지하기 전에 실행이 먼저 끝났습니다',
+      nothingToStop: '진행 중인 실행이 없습니다',
+      failedStop: '실행을 중지할 수 없습니다',
+      lastCancelled: reason => (reason ? `마지막 실행 취소됨: ${reason}` : '마지막 실행 취소됨'),
+      catchUpLabel: '놓친 실행',
+      catchUpHint: 'Hermes가 실행되지 않는 동안 놓친 예약 실행을 처리할 방식입니다.',
+      catchUpChoices: {
+        default: '기본값 사용',
+        run: '복귀 시 한 번 실행',
+        skip: '건너뛰기'
+      }
+    },
     close: '예약 작업 닫기',
     title: '예약 작업',
     count: count => `예약 작업 ${count}${count === 1 ? '개' : '개'}`,
@@ -5108,7 +5122,7 @@ export const ko = defineLocale({
         billing: '크레딧 부족',
         disk: '디스크 가득 참',
         endpoint: '사용자 지정 엔드포인트 오류',
-        gateway: '게이트웨이 오류',
+        gateway: '메시지를 보낼 수 없습니다',
         generic: '작업 실패',
         provider: '제공업체 오류',
         runtime: '로컬 실행 환경 오류',
@@ -5119,7 +5133,6 @@ export const ko = defineLocale({
       errorOpenLogs: '로그 열기',
       errorOpenLogsFailed: '로그 폴더를 열 수 없습니다',
       errorOpenDesktopLogs: 'Desktop 로그 열기',
-      errorCopyDiagnostics: '오류 세부 정보 복사',
       errorSendDiagnostics: '진단 정보 보내기',
       filesChanged: count => (count === 1 ? '파일 1개 변경됨' : `파일 ${count}개 변경됨`),
       reviewChanges: '검토',
@@ -5144,19 +5157,19 @@ export const ko = defineLocale({
       copyFullResponse: '전체 응답 복사',
       errorAuthKinds: {
         api_key: {
-          body: provider =>
-            `${provider}에 저장된 키가 잘못되었거나 취소되었습니다. 키를 업데이트한 뒤 다시 시도하세요.`,
+          body: () => '저장된 키가 잘못되었거나 취소되었습니다. 키를 업데이트한 뒤 메시지를 다시 보내세요.',
           title: provider => `${provider}이(가) API 키를 거부했습니다`
         },
         oauth: {
-          title: provider => `${provider} 로그인이 만료되었습니다`
+          title: provider => `${provider}에 다시 로그인하세요`
         }
       },
       errorChooseModel: '모델 선택',
+      errorChooseModelLink: '다른 모델 선택',
       errorCodes: {
         SESSION_NOT_OWNED: {
-          body: '이 대화는 지금 다른 Hermes 창이나 터미널에서 열려 있습니다. 그곳에서 닫은 뒤 메시지를 다시 보내거나 여기서 새 대화를 시작하세요.',
-          title: '이 대화가 다른 곳에서 열려 있습니다'
+          body: '이 대화는 지금 다른 Hermes 창이나 터미널에서 열려 있습니다. 여기서 새 대화를 시작하거나 그곳에서 먼저 닫으세요.',
+          title: '대화가 다른 곳에서 열려 있습니다'
         },
         SESSION_OWNER_BUSY: {
           body: '이 대화에서 다른 턴이 실행 중이라 메시지를 대기열에 넣지 못했습니다. 아무것도 보내지 않았습니다. 그 턴이 끝나면 다시 시도하세요.',
@@ -5166,134 +5179,139 @@ export const ko = defineLocale({
           body: '게이트웨이가 메시지를 제때 확인하지 못했습니다. 대기열에 들어갔다면 앞선 턴이 끝나거나 정리된 뒤 실행됩니다. 다시 보내기 전에 대화를 확인하세요.',
           title: '메시지가 이미 대기열에 들어갔을 수 있습니다'
         },
-        auth: {
+        agent_init_failed: {
           body: provider =>
-            `${provider}에 저장된 자격 증명이 받아들여지지 않았습니다. 설정에서 고치거나 제공업체를 바꾼 뒤 메시지를 다시 보내세요.`,
-          title: provider => `${provider}이(가) 로그인을 거부했습니다`
+            `Hermes가 이 대화를 위해 ${provider}에 연결하지 못했습니다. 다시 시도하고, 계속 실패하면 설정에서 제공업체를 확인하세요.`,
+          title: '이 대화를 시작할 수 없습니다'
+        },
+        auth: {
+          body: () => '저장된 키가 잘못되었거나 취소되었습니다. 키를 업데이트한 뒤 메시지를 다시 보내세요.',
+          title: provider => `${provider}이(가) API 키를 거부했습니다`
         },
         auth_permanent: {
-          body: provider =>
-            `${provider}에 저장된 자격 증명이 잘못되었거나 취소되었습니다. 자격 증명을 업데이트하거나 제공업체를 바꾼 뒤 메시지를 다시 보내세요.`,
-          title: provider => `${provider}이(가) 로그인을 거부했습니다`
+          body: () => '저장된 키가 잘못되었거나 취소되었습니다. 키를 업데이트한 뒤 메시지를 다시 보내세요.',
+          title: provider => `${provider}이(가) API 키를 거부했습니다`
         },
         billing: {
-          body: provider => `${provider} 계정에 남은 크레딧이 없습니다. 충전하거나 제공업체를 바꾼 뒤 다시 보내세요.`,
-          title: '크레딧 부족'
+          body: provider => `${provider}에서 유료 모델을 계속 사용하려면 크레딧을 추가하세요.`,
+          title: provider => `${provider} 크레딧이 부족합니다`
         },
         content_policy_blocked: {
-          body: provider => `${provider}이(가) 이 메시지에 답하지 않으려 합니다. 메시지를 고쳐 다시 보내세요.`,
-          title: 'AI 서비스가 이 요청을 거절했습니다'
+          body: provider => `${provider}의 안전 필터가 이 메시지를 거절했습니다. 메시지를 수정한 뒤 다시 보내세요.`,
+          title: provider => `${provider}이(가) 이 메시지를 거절했습니다`
         },
         context_overflow: {
-          body: '대화가 더 이상 모델에 들어가지 않습니다. 대화를 압축하거나 새 대화를 시작한 뒤 다시 보내세요.',
+          body: (_provider, model) =>
+            `대화가 더 이상 ${model ? `${model}의` : '모델의'} 컨텍스트 창에 들어가지 않습니다. 계속하려면 대화를 압축하세요.`,
           title: '대화가 너무 깁니다'
         },
         disk_full: {
-          body: '디스크가 가득 차서 Hermes가 이 대화를 저장하지 못했습니다. 공간을 확보한 뒤 다시 시도하세요.',
-          title: '디스크 가득 참'
+          body: 'Hermes가 이 대화를 저장하지 못했습니다. 디스크 공간을 확보한 뒤 다시 시도하세요.',
+          title: '디스크가 가득 찼습니다'
         },
         empty_response: {
           body: provider => `${provider}이(가) 이 메시지에 아무것도 돌려주지 않았습니다. 잠시 뒤 다시 시도하세요.`,
-          title: 'AI 서비스가 빈 응답을 보냈습니다'
+          title: '응답을 받지 못했습니다'
         },
         format_error: {
           body: provider =>
-            `${provider}이(가) 이 요청의 구성 방식을 받아들이지 않았습니다. 제공업체를 바꾸거나 진단 정보를 보내 주시면 살펴보겠습니다.`,
-          title: 'AI 서비스가 요청을 거부했습니다'
+            `${provider}이(가) 이 대화의 구성 방식을 받아들이지 못했습니다. 제공업체를 바꾸거나 계속 반복되면 새 대화를 시작하세요.`,
+          title: provider => `${provider}이(가) 이 요청을 거부했습니다`
         },
         free_tier_at_capacity: {
           body: '무료 로그인으로 대기열을 건너뛰거나 잠시 뒤 다시 시도하세요.',
-          title: '지금은 로그인 없이 대화하는 사용자가 매우 많습니다'
+          title: '무료 등급 사용자가 많습니다'
         },
         free_tier_disabled: {
           body: '계속 대화하려면 Nous 계정으로 로그인하세요. 무료입니다.',
-          title: '지금은 로그인 없이 Hermes를 사용할 수 없습니다'
+          title: '계속 대화하려면 로그인하세요'
         },
         free_tier_model_not_free: {
           body: '지금은 Hermes가 무료 모델을 사용합니다. 더 많은 모델을 쓰려면 Nous 계정으로 로그인하세요. 무료입니다.',
-          title: '그 모델은 로그인 없이 사용할 수 없습니다'
+          title: '이 모델은 로그인이 필요합니다'
         },
         free_tier_outage: {
           body: '1분 뒤 메시지를 다시 보내 보세요.',
-          title: '무료 모델이 지금 응답에 문제를 겪고 있습니다'
+          title: '무료 모델에 문제가 발생했습니다'
         },
         free_tier_rate_limited: {
           body: '곧 다시 채워집니다. 더 넉넉한 사용량을 원하면 Nous 계정으로 로그인하세요. 무료입니다.',
-          title: '로그인 없이 쓸 수 있는 사용량을 모두 썼습니다'
+          title: '무료 사용량을 모두 썼습니다'
         },
         free_tier_refused: {
           body: 'Nous 계정 로그인은 무료입니다.',
-          title: '로그인 없이는 Hermes가 이 메시지를 보낼 수 없습니다'
+          title: '계속 대화하려면 로그인하세요'
         },
         free_tier_route: {
           body: 'Nous 계정으로 로그인하거나(무료) NOUS_INFERENCE_BASE_URL 설정을 확인하세요.',
-          title: '이 경로로는 Hermes가 무료 모델에 연결할 수 없습니다'
+          title: '무료 모델에 연결할 수 없습니다'
         },
         invalid_response: {
-          body: provider => `${provider}이(가) Hermes가 읽을 수 없는 응답을 돌려주었습니다. 잠시 뒤 다시 시도하세요.`,
-          title: 'AI 서비스가 읽을 수 없는 응답을 보냈습니다'
+          body: provider => `${provider}이(가) 비어 있거나 손상된 응답을 돌려주었습니다. 잠시 뒤 다시 시도하세요.`,
+          title: '응답을 읽을 수 없습니다'
         },
         loop_error: {
-          body: '응답이 같은 단계를 계속 되풀이해 Hermes가 중지했습니다. 다시 시도하고, 또 일어나면 새 대화를 시작하세요.',
-          title: 'Hermes가 같은 동작을 반복했습니다'
+          body: '응답을 처리하는 중 문제가 발생했습니다. 다시 시도하고, 또 일어나면 세부 정보에서 진단 정보를 보내세요.',
+          title: 'Hermes가 이 단계를 끝내지 못했습니다'
         },
         model_not_found: {
-          body: provider =>
-            `${provider}이(가) 내 계정에서 이 모델을 제공하지 않습니다. 다른 모델을 고른 뒤 메시지를 다시 보내세요.`,
-          title: '이 모델을 사용할 수 없습니다'
+          body: (provider, model) =>
+            `${provider}이(가) 내 계정에서 ${model || '이 모델'}을(를) 제공하지 않습니다. 다른 모델을 선택하세요.`,
+          title: (_provider, model) => `${model || '이 모델'}을(를) 사용할 수 없습니다`
         },
         no_reply: {
-          body: 'Hermes가 응답 없이 이번 턴을 끝냈습니다. 다시 시도하면 다시 보냅니다.',
-          title: '응답이 끝나지 않았습니다'
+          body: 'Hermes가 이번 턴을 끝냈지만 이 창에 도착한 응답이 없습니다. 다시 시도하면 다시 보냅니다.',
+          title: '응답이 도착하지 않았습니다'
         },
         overloaded: {
-          body: provider => `${provider}에 지금 문제가 있습니다. 잠시 뒤 다시 시도하거나 제공업체를 바꾸세요.`,
-          title: 'AI 서비스가 과부하 상태입니다'
+          body: provider => `${provider}이(가) 과부하 상태라 요청을 처리하지 못했습니다. 잠시 뒤 다시 시도하세요.`,
+          title: provider => `${provider}이(가) 지금 바쁩니다`
         },
         payload_too_large: {
-          body: '요청이 모델에 비해 너무 큽니다. 대화를 압축하거나 새 대화를 시작한 뒤 다시 보내세요.',
+          body: provider =>
+            `첨부 파일을 포함한 요청이 ${provider}의 크기 제한을 초과했습니다. 대화를 압축하거나 첨부 파일을 제거하세요.`,
           title: '메시지가 너무 큽니다'
         },
         provider_policy_blocked: {
           body: provider =>
-            `${provider}이(가) 계정의 데이터·개인정보 설정 때문에 이 요청을 처리하지 않습니다. 다른 모델을 고르거나 제공업체를 바꾸세요.`,
-          title: '계정 설정 때문에 이 모델이 차단되었습니다'
+            `${provider} 개인정보 설정이 이 모델의 모든 엔드포인트를 제외하고 있습니다. ${provider}에서 설정을 바꾸거나 다른 모델을 선택하세요.`,
+          title: (provider, model) => `${provider} 설정이 ${model || '이 모델'}을(를) 차단했습니다`
         },
         rate_limit: {
-          body: provider => `${provider}이(가) 지금 요청을 제한하고 있습니다. 1분쯤 기다린 뒤 다시 시도하세요.`,
-          title: 'AI 서비스가 바쁩니다'
+          body: provider => `${provider}의 요청 한도에 도달했습니다. 잠시 기다린 뒤 다시 시도하세요.`,
+          title: provider => `${provider}이(가) 지금 바쁩니다`
         },
         server_error: {
-          body: provider =>
-            `${provider}이(가) 서버 오류를 돌려주었습니다. 잠시 뒤 다시 시도하거나 제공업체를 바꾸세요.`,
-          title: 'AI 서비스에 문제가 생겼습니다'
+          body: provider => `${provider}이(가) 서버 오류를 돌려주었습니다. 잠시 뒤 다시 시도하세요.`,
+          title: provider => `${provider}에 문제가 발생했습니다`
         },
         ssl_cert_verification: {
           body: provider =>
-            `Hermes가 ${provider}과(와)의 보안 연결을 확인하지 못했습니다. 네트워크나 프록시 설정을 확인하거나 제공업체를 바꾼 뒤 메시지를 다시 보내세요.`,
-          title: '보안 연결 실패'
+            `프록시나 오래된 인증서 저장소가 ${provider}과(와)의 보안 연결을 막았습니다. 설정 안내서에서 해결 방법을 확인하세요.`,
+          title: provider => `${provider} 연결을 확인할 수 없습니다`
         },
         stream_drop: {
           body: '응답이 끝나기 전에 연결이 끊어졌습니다. 다시 시도하면 다시 보냅니다.',
           title: '응답이 끊겼습니다'
         },
         timeout: {
-          body: provider =>
-            `${provider}에 연결할 수 없거나 제시간에 응답하지 않았습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.`,
-          title: 'AI 서비스에 연결할 수 없습니다'
+          body: provider => `Hermes가 ${provider}에 연결하지 못했습니다. 연결을 확인한 뒤 다시 시도하세요.`,
+          title: provider => `${provider}에 연결할 수 없습니다`
         },
         truncated: {
-          body: '모델이 끝까지 답하기 전에 멈췄습니다. 다시 시도하면 완전한 응답을 받을 수 있습니다.',
+          body: (_provider, model) =>
+            `${model || '모델'}이(가) 응답을 끝내기 전에 멈췄습니다. 멈춘 지점부터 이어가려면 계속을 누르세요.`,
           title: '응답이 중간에 끊겼습니다'
         },
         upstream_blocked: {
           body: provider =>
-            `${provider} 앞단의 방화벽이나 CDN이 요청이 모델에 닿기 전에 막았습니다. 키는 아마 정상입니다. 설정에서 제공업체의 extra_headers로 User-Agent 헤더를 지정하거나 제공업체를 바꾼 뒤 메시지를 다시 보내세요.`,
-          title: '방화벽이 요청을 막았습니다'
+            `${provider} 앞단의 방화벽이 요청이 모델에 닿기 전에 거부했습니다. 제공업체를 바꾸거나 사용자 지정 User-Agent를 설정하세요.`,
+          title: provider => `${provider}이(가) 이 요청을 차단했습니다`
         },
         upstream_rate_limit: {
-          body: provider => `${provider}이(가) 지금 요청을 제한하고 있습니다. 1분쯤 기다린 뒤 다시 시도하세요.`,
-          title: 'AI 서비스가 바쁩니다'
+          body: (provider, model) =>
+            `내 계정이 아니라 ${provider} 상위에서 ${model || '이 모델'}의 요청이 제한되고 있습니다. 잠시 뒤 다시 시도하세요.`,
+          title: (_provider, model) => `${model || '이 모델'}이(가) 지금 바쁩니다`
         },
         cron_session_read_only: {
           title: '이 대화는 예약된 작업 전용입니다',
@@ -5318,8 +5336,12 @@ export const ko = defineLocale({
       },
       errorCompressConversation: '대화 압축',
       errorCompressFailed: '대화를 압축하지 못했습니다',
-      errorDetails: '세부 정보',
+      errorContinue: '계속',
+      errorCopyRaw: '오류 복사',
+      errorDetails: '오류 세부 정보 보기',
+      errorDetailsCopy: '세부 정보 복사',
       errorGenericProvider: 'AI 서비스',
+      errorHideDetails: '오류 세부 정보 숨기기',
       errorLayerBodies: {
         auth: 'AI 서비스가 로그인을 거부했습니다. 이 제공업체의 자격 증명을 확인한 뒤 메시지를 다시 보내세요.',
         billing: '이 제공업체에 쓸 크레딧이 계정에 남아 있지 않습니다. 충전하거나 제공업체를 바꾼 뒤 다시 보내세요.',
@@ -5334,16 +5356,21 @@ export const ko = defineLocale({
           'Hermes가 이 응답을 시작하다 내부 문제를 만났습니다. 메시지를 다시 보내고, 계속 일어나면 진단 정보를 보내 주세요.',
         streaming: '응답이 끝나기 전에 연결이 끊어졌습니다. 다시 시도하면 다시 보냅니다.'
       },
-      errorLimitResets: time => `${time}에 한도가 초기화됩니다`,
       errorOauthExpired: provider =>
         `${provider} 로그인이 만료되었거나 취소되었습니다. 계속 대화하려면 다시 로그인하세요.`,
       errorOpenHermesFolder: 'Hermes 폴더 열기',
       errorOpenHermesFolderFailed: 'Hermes 폴더를 열 수 없습니다',
-      errorRetryAtReset: time => `한도가 초기화되면 다시 시도(${time})`,
+      errorOpenModelSettings: '모델 설정 열기',
+      errorOpenProviderSettings: provider => `${provider} 설정 열기`,
+      errorOpenSetupGuide: '설정 안내서 열기',
+      errorRateLimitResetBody: (provider, time) => `${provider}의 요청 한도에 도달했습니다. ${time}에 초기화됩니다.`,
+      errorRetryAtResetShort: time => `${time}에 다시 시도`,
       errorRetryScheduled: (time, wait) => `${time}에 다시 시도합니다 — ${wait} 후`,
       errorRetryScheduledCancel: '취소',
+      errorSetupGuideLink: '설정 안내서',
       errorSignInAgain: provider => `${provider}에 다시 로그인`,
       errorSignInFreeTier: 'Nous 계정으로 로그인',
+      errorStartNewChatLink: '새 대화 시작',
       errorStartNewSession: '새 대화 시작',
       errorToastTitle: 'Hermes가 응답을 끝내지 못했습니다',
       errorUpdateApiKey: 'API 키 업데이트',

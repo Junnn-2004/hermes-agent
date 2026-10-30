@@ -98,6 +98,7 @@ export const CANONICAL_GROUP_LOCALES = {
   },
   ko: {
     refreshGroups: '게이트웨이 그룹 대화 새로 고침',
+    openGroup: '그룹 대화 열기',
     loadingGroup: '그룹 대화 불러오는 중…',
     loadingGroups: '게이트웨이 그룹 대화 불러오는 중…',
     emptyGroups: '게이트웨이 그룹 대화가 없습니다.',
