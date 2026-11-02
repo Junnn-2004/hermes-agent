@@ -2364,7 +2364,7 @@ export const ko = defineLocale({
       chatAttachments: '첨부 파일',
       chatBehavior: '동작',
       defaultDirectory: '기본 프로젝트 폴더',
-      gatewayConnection: '이 창',
+      gatewayConnection: '기본 게이트웨이',
       gatewayDevices: '저장된 연결',
       gatewayManagedUpdates: '원격 업데이트',
       gatewayManagedUpdatesEmpty: '여기서 업데이트를 관리하려면 저장된 연결에 SSH 연결을 추가하세요.',
@@ -2579,6 +2579,10 @@ export const ko = defineLocale({
     edit: '편집',
     archive: '보관',
     skillArchivedTitle: '스킬을 보관했습니다',
+    lock: '잠금',
+    locked: '잠김',
+    lockHint: '잠겨 있는 동안에는 에이전트가 이 스킬을 변경할 수 없습니다. 직접 편집하는 것은 가능합니다.',
+    unlockedHint: '에이전트가 이 스킬을 변경하지 못하도록 잠급니다. 직접 편집하는 것은 가능합니다.',
     skillArchivedMessage: 'hermes curator restore로 복원할 수 있습니다.',
     officialCatalog: '설치 가능',
     officialPill: '공식',
@@ -4711,6 +4715,8 @@ export const ko = defineLocale({
       ultra: '울트라',
       updateFailed: '모델 선택 사항을 업데이트하지 못했습니다',
       fastFailed: '빠른 모드를 업데이트하지 못했습니다',
+      daybreak: 'Daybreak',
+      daybreakFailed: 'Daybreak를 업데이트하지 못했습니다',
       sendsOnRoute: level => `이 경로에서는 ${level}(으)로 보냅니다`,
       ultrafast: '초고속',
       useStandardSpeed: '표준 속도 사용'
@@ -4882,6 +4888,14 @@ export const ko = defineLocale({
     terminalNew: '새 터미널',
     terminalCloseOthers: '다른 터미널 닫기',
     terminalCloseAll: '모두 닫기',
+    terminalNewOn: '다음에서 새 터미널 열기…',
+    terminalGatewayRemoved: '제거된 게이트웨이',
+    terminalGatewayRemovedBody:
+      '이 터미널이 실행되던 게이트웨이가 제거되어 다시 열 수 없습니다. 이 탭을 닫으세요.',
+    terminalGatewayNoShellBody:
+      '이 게이트웨이에는 셸 접근 권한이 없어 터미널을 다시 열 수 없습니다. 이 탭을 닫으세요.',
+    terminalDisconnectedBody:
+      '터미널 연결이 끊어졌습니다. Enter를 눌러 새 셸을 시작하세요. 스크롤백은 유지됩니다.',
     terminalDropUploadFailed: name => `${name} 업로드에 실패했습니다`,
     terminalDropTooLargeTitle: '업로드하기에 너무 큽니다',
     terminalDropTooLarge: (names, limit) => `파일당 최대 ${limit}까지 업로드할 수 있습니다. 업로드되지 않음: ${names}`,
