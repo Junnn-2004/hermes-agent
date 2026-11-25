@@ -277,3 +277,26 @@ class TestRunBoundedByTimeout:
         assert elapsed < 3.0, f"_run blocked on grandchild for {elapsed:.1f}s"
         assert rc == 0, f"expected clean exit, got rc={rc} err={err!r}"
         assert out == "ok"
+
+
+class TestResolvedBinaryPath:
+    """_py_out must execute the PATH-resolved executable returned by shutil.which(),
+    not the bare binary name (on Windows CreateProcessW searches sys.executable's
+    directory ahead of PATH and would probe Hermes's bundled store python3.exe
+    instead of the user's PATH python3)."""
+
+    def test_py_out_passes_resolved_path_to_run(self, monkeypatch):
+        resolved = r"C:\Users\example\AppData\Local\Python\bin\python3.EXE"
+        seen = []
+
+        monkeypatch.setattr(env_probe.shutil, "which", lambda name: resolved if name == "python3" else None)
+
+        def fake_run(cmd, timeout=3.0):
+            seen.append(cmd)
+            return 0, "3.15.2", ""
+
+        monkeypatch.setattr(env_probe, "_run", fake_run)
+
+        assert env_probe._py_out("python3", "-c", "print('ok')") == "3.15.2"
+        assert seen == [[resolved, "-c", "print('ok')"]]
+        assert env_probe._py_out("missing_python", "--version") is None

@@ -130,6 +130,15 @@ CODING_AGENT_GUIDANCE = (
     "`git branch` before relying on it. Be concise: lead with the change or "
     "answer, not a preamble."
 )
+_CODING_TOOLS = frozenset({"terminal", "read_file", "write_file", "patch", "search_files", "execute_code"})
+_TERMINAL_GUIDANCE_BULLETS = (
+    "- Use `terminal` for git, builds, tests, and inspection. Run the relevant "
+    "tests/linter/build and confirm they pass before claiming the work is done.\n"
+    "- Terminal state persists across calls: current directory and exported "
+    "environment variables carry forward. Activate a virtualenv or export setup "
+    "vars once, then reuse that state instead of re-sourcing it before every "
+    "test command.\n"
+)
 _TODO_SENTENCE = (
     "- Track multi-step work with `todo_list`. Reference code as "
     "`path:line` instead of pasting whole files."
@@ -344,11 +353,16 @@ class RuntimeMode:
         ``None`` probes."""
         if not self.is_coding:
             return [], [], []
+        tool_set = set(valid_tool_names) if valid_tool_names is not None else None
+        if tool_set is not None and not (tool_set & _CODING_TOOLS):
+            return [], [], []
         prefix: list[str] = []
         if self.profile.guidance:
             brief = self.profile.guidance
-            if valid_tool_names is not None and "todo_list" not in valid_tool_names:
+            if tool_set is not None and "todo_list" not in tool_set:
                 brief = brief.replace(_TODO_SENTENCE, _NO_TODO_SENTENCE)
+            if tool_set is not None and "terminal" not in tool_set:
+                brief = brief.replace(_TERMINAL_GUIDANCE_BULLETS, "")
             family = _model_family(self.model)
             if family is not None:
                 brief = f"{brief}\n{_EDIT_FORMAT_GUIDANCE[family][1]}"

@@ -909,7 +909,7 @@ def _clear_backend_probe_cache() -> None:
     _BACKEND_PROBE_CACHE.clear()
 
 
-def _local_host_hints() -> list[str]:
+def _local_host_hints(*, include_shell_hint: bool = True) -> list[str]:
     """Host OS / home / cwd block for a local terminal backend (tools run on this host)."""
     import platform
 
@@ -937,6 +937,8 @@ def _local_host_hints() -> list[str]:
         "Note: on Windows, the machine hostname (e.g. from `hostname` or uname) is NOT the username. "
         "Use the 'User home directory' above to construct paths under C:\\Users\\<user>\\, never the hostname."
     )
+    if not include_shell_hint:
+        return ["\n".join(host_lines)]
     # Windows-local terminal runs bash, not PowerShell — without this the model issues PowerShell syntax.
     return ["\n".join(host_lines), _WINDOWS_BASH_SHELL_HINT]
 
@@ -1018,16 +1020,25 @@ def _embedder_environment_hint() -> str:
         (_config_readonly("agent.environment_hint").get("agent", {}) or {}).get("environment_hint", "")).strip()
 
 
-def build_environment_hints() -> str:
+def build_environment_hints(valid_tool_names=None) -> str:
     """Execution-environment block: local backends get host OS/home/cwd; remote/sandbox
     backends get ONLY the backend's own state (the agent's tools cannot touch the host).
-    WSL and embedder hints are appended."""
+    WSL and embedder hints are appended.
+
+    When *valid_tool_names* is supplied and excludes ``terminal``, terminal-specific shell
+    guidance (the Windows bash shell hint, Bot Screen terminal routing, and remote-terminal
+    sandbox prose) is omitted so tool-restricted sessions do not invite phantom ``terminal`` calls.
+    """
+    has_terminal = valid_tool_names is None or "terminal" in valid_tool_names
     backend = (_tenv_read("TERMINAL_ENV") or "local").strip().lower()
     is_remote_backend = backend in _REMOTE_TERMINAL_BACKENDS or _plugin_backend_is_remote(backend)
-    hints = [_remote_backend_hint(backend)] if is_remote_backend else _local_host_hints()
+    if is_remote_backend:
+        hints = [_remote_backend_hint(backend)] if has_terminal else []
+    else:
+        hints = _local_host_hints(include_shell_hint=has_terminal)
     # A host-placed Bot Screen is only reachable from a local backend (a sandboxed terminal cannot
     # open windows on the gateway host), and a sandbox-placed one is the sandbox probe's business.
-    if not is_remote_backend:
+    if not is_remote_backend and has_terminal:
         hints.append(_bot_screen_hint())
     hints += [WSL_ENVIRONMENT_HINT] if is_wsl() else []
     return "\n\n".join(h for h in (*hints, _embedder_environment_hint()) if h)

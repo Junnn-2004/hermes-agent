@@ -80,9 +80,14 @@ def _run(cmd: list[str], timeout: float = 3.0) -> tuple[int, str, str]:
 
 def _py_out(binary: str, *args: str) -> Optional[str]:
     """stdout of ``<binary> *args`` when the binary is on PATH and exits 0, else None."""
-    if not shutil.which(binary):
+    resolved = shutil.which(binary)
+    if not resolved:
         return None
-    rc, out, _err = _run([binary, *args])
+    # Execute the PATH-resolved binary rather than the bare name: on Windows,
+    # CreateProcessW searches sys.executable's directory (Hermes's bundled store
+    # Python) before PATH, probing Hermes's private python3.exe instead of the
+    # user's PATH python3 and emitting a spurious python3/pip mismatch.
+    rc, out, _err = _run([resolved, *args])
     return out if rc == 0 else None
 
 
