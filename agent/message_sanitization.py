@@ -443,7 +443,7 @@ _IMAGE_CORRUPT_PHRASES = (
 )
 
 def strip_images_for_rejecting_model(agent: Any, api_messages: Any) -> bool:
-    """Send-path image strip for a model that rejected image content (see turn_recovery).
+    """Send-path image strip/cap for a model that rejected image content or enforces a count cap.
 
     Runs on the per-call ``api_messages`` copy in Hermes's own message format, BEFORE the
     provider-specific conversion: the part types this stripper knows are that format's, and a
@@ -451,9 +451,93 @@ def strip_images_for_rejecting_model(agent: Any, api_messages: Any) -> bool:
     past it. History is never touched. Keyed on each rejecting (provider, model), so a model
     that accepts images gets them again.
     """
-    if _provider_model_key(agent) not in agent._image_rejecting_models:
+    if not isinstance(api_messages, list):
         return False
-    return isinstance(api_messages, list) and _strip_images_from_messages(api_messages)
+    if _provider_model_key(agent) in getattr(agent, "_image_rejecting_models", ()):
+        return _strip_images_from_messages(api_messages)
+    from agent.image_eviction_policy import outbound_image_limit_for_agent
+
+    limit = outbound_image_limit_for_agent(agent)
+    if isinstance(limit, int) and limit >= 0:
+        from agent.context_compressor import evict_stale_outbound_tool_images, outbound_retired_image_ids
+
+        changed = bool(
+            evict_stale_outbound_tool_images(api_messages, outbound_retired_image_ids(agent), limit=limit)
+        )
+        changed |= _cap_images_in_messages(api_messages, limit)
+        return changed
+    return False
+
+
+_MAX_IMAGES_PER_PROMPT_RE = re.compile(
+    r"(?:at most|maximum(?:\s+of)?|no more than|up to|exceeds?\s+(?:the\s+)?(?:maximum|limit)(?:\s+of)?)\s+(\d+)\s+image",
+    re.IGNORECASE,
+)
+
+
+def _parse_max_images_per_prompt_error(error_body: Any) -> int | None:
+    """Return the provider's per-prompt image cap N when a 4xx rejects on image count, else None."""
+    body = str(error_body or "")
+    m = _MAX_IMAGES_PER_PROMPT_RE.search(body)
+    if not m:
+        return None
+    try:
+        cap = int(m.group(1))
+        return cap if cap >= 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _cap_images_in_messages(messages: list, max_images: int) -> bool:
+    """Hard-cap total image parts in ``messages`` to at most ``max_images`` (newest kept).
+
+    Oldest ``role == "tool"`` image parts are omitted first, followed by oldest non-tool
+    image parts when uploads alone exceed ``max_images``. Rewritten messages keep their
+    role/tool_call_id pairing and drop stale ``api_content`` sidecars.
+    """
+    if not isinstance(messages, list) or max_images < 0:
+        return False
+    if max_images == 0:
+        return _strip_images_from_messages(messages)
+
+    tool_coords: list[tuple[int, int]] = []
+    other_coords: list[tuple[int, int]] = []
+    for msg_idx, msg in enumerate(messages):
+        if not isinstance(msg, dict):
+            continue
+        content = msg.get("content")
+        if not isinstance(content, list):
+            continue
+        is_tool = msg.get("role") == "tool"
+        for part_idx, part in enumerate(content):
+            if isinstance(part, dict) and part.get("type") in _IMAGE_PART_TYPES:
+                if is_tool:
+                    tool_coords.append((msg_idx, part_idx))
+                else:
+                    other_coords.append((msg_idx, part_idx))
+
+    total = len(tool_coords) + len(other_coords)
+    if total <= max_images:
+        return False
+
+    from agent.context_compressor import _DB_PERSISTED_MARKER
+    from agent.turn_context import drop_stale_api_content
+
+    to_drop = set((tool_coords + other_coords)[: total - max_images])
+    placeholder = f"[earlier image omitted — prompt capped at {max_images} image(s)]"
+    for msg_idx in sorted({m_idx for m_idx, _ in to_drop}):
+        msg = messages[msg_idx]
+        content = msg.get("content")
+        if not isinstance(content, list):
+            continue
+        new_parts = [p for p_idx, p in enumerate(content) if (msg_idx, p_idx) not in to_drop]
+        if new_parts:
+            msg["content"] = new_parts
+        else:
+            msg["content"] = placeholder
+        msg.pop(_DB_PERSISTED_MARKER, None)
+        drop_stale_api_content(msg)
+    return True
 
 
 def _messages_carry_images(messages: Any) -> bool:
@@ -510,8 +594,10 @@ def strip_internal_markup(text: str | None) -> str | None:
 
 __all__ = [
     "_SURROGATE_RE",
+    "_cap_images_in_messages",
     "_escape_invalid_chars_in_json_strings",
     "_messages_carry_images",
+    "_parse_max_images_per_prompt_error",
     "_repair_tool_call_arguments",
     "_sanitize_messages_non_ascii",
     "_sanitize_messages_surrogates",

@@ -188,9 +188,13 @@ def assemble_api_request(
     # OpenAI-style tool-result image_url parts. The per-call clone is rewritten in
     # place; persisted history is untouched.
     from agent.context_compressor import evict_stale_outbound_tool_images
-    from agent.image_eviction_policy import outbound_retired_image_ids
+    from agent.image_eviction_policy import outbound_image_limit_for_agent, outbound_retired_image_ids
 
-    evict_stale_outbound_tool_images(api_messages, outbound_retired_image_ids(agent))
+    evict_stale_outbound_tool_images(
+        api_messages,
+        outbound_retired_image_ids(agent),
+        limit=outbound_image_limit_for_agent(agent),
+    )
 
     # One-time repeated-heal notice goes out via the status/warning callback, NEVER
     # appended to messages: the cached prompt prefix stays byte-identical.

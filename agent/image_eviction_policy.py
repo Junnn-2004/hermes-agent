@@ -40,6 +40,9 @@ import struct
 from typing import Any, Iterable, Optional, Sequence
 
 OUTBOUND_IMAGE_LIMIT = 20
+# Default per-request image block ceiling for custom / local loopback OpenAI-compatible routes
+# (matches vLLM's standard ``--limit-mm-per-prompt {"image":16}``).
+CUSTOM_ROUTE_IMAGE_LIMIT = 16
 # Hard per-request image count on 200K-context Claude models; the ceiling once the many-image
 # stricter cap is provably not live (see module docstring). Deliberately not 600 — the byte
 # budget below binds first for a 200K-context transcript, and the byte ceiling needs no context
@@ -143,6 +146,33 @@ def images_all_within_many_image_limit(datas: Iterable[Optional[str]]) -> bool:
 def outbound_image_block_limit(many_image_safe: bool) -> int:
     """Block ceiling for a request: the strict 20 unless every image is within the many-image cap."""
     return OUTBOUND_IMAGE_HARD_LIMIT if many_image_safe else OUTBOUND_IMAGE_LIMIT
+
+
+def outbound_image_limit_for_agent(agent: Any) -> Optional[int]:
+    """Per-request image-block cap for ``agent``, or ``None`` for the default policy ceiling.
+
+    Precedence:
+    1. A limit learned dynamically from an upstream 4xx (``agent._model_max_images_per_prompt``).
+    2. An explicit per-agent override (``agent._max_images_per_prompt``).
+    3. ``CUSTOM_ROUTE_IMAGE_LIMIT`` (16) for ``custom`` / local loopback OpenAI-compatible routes
+       (vLLM's default ``--limit-mm-per-prompt {"image":16}``).
+    """
+    if agent is None:
+        return None
+    provider = (getattr(agent, "provider", None) or "").strip().lower()
+    model = (getattr(agent, "model", None) or "").strip().lower()
+    caps = getattr(agent, "_model_max_images_per_prompt", None)
+    if isinstance(caps, dict):
+        learned = caps.get((provider, model))
+        if isinstance(learned, int) and not isinstance(learned, bool) and learned >= 0:
+            return learned
+    explicit = getattr(agent, "_max_images_per_prompt", None)
+    if isinstance(explicit, int) and not isinstance(explicit, bool) and explicit >= 0:
+        return explicit
+    base_url = (getattr(agent, "base_url", None) or "").strip().lower()
+    if provider == "custom" or any(h in base_url for h in ("127.0.0.1", "localhost", "0.0.0.0", "[::1]")):
+        return CUSTOM_ROUTE_IMAGE_LIMIT
+    return None
 
 
 def outbound_image_retire_count(

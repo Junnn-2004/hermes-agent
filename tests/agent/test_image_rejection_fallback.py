@@ -478,3 +478,53 @@ def test_iteration_summary_strips_images_for_rejecting_model(tmp_path, monkeypat
     assert "image_url" not in str(out), "summary request must be text-only for a rejecting model"
     assert any("look" in str(m.get("content")) for m in out if m.get("role") == "user")
     assert history == before, "the per-call strip must not leak into canonical history"
+
+
+class TestMaxImagesPerPromptCapAndRecovery:
+    """Proactive 16-image cap on custom/local routes + reactive recovery for 'At most N image(s)' 400s."""
+
+    def test_vllm_16_image_limit_parsed_and_recovered(self):
+        import copy
+        from types import SimpleNamespace
+        from agent.message_sanitization import _parse_max_images_per_prompt_error
+        from agent.turn_recovery import recover_before_classification
+
+        body = "HTTP 400: At most 16 image(s) may be provided in one prompt. (parameter=image)"
+        assert _parse_max_images_per_prompt_error(body) == 16
+
+        class _MaxImgErr(Exception):
+            status_code = 400
+        err = _MaxImgErr(body)
+        err.body = body
+
+        agent = SimpleNamespace(
+            provider="openrouter", model="glm53-vlm", base_url="https://openrouter.ai/api/v1",
+            session_id="s1", _image_rejecting_models=set(), _model_max_images_per_prompt={},
+            log_prefix="", _vprint=lambda *a, **k: None,
+        )
+        history = [
+            {
+                "role": "tool",
+                "tool_call_id": f"call_{i}",
+                "content": [
+                    {"type": "text", "text": f"shot {i}"},
+                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,AAA{i}"}},
+                ],
+            }
+            for i in range(17)
+        ]
+        before = copy.deepcopy(history)
+        wire = copy.deepcopy(history)
+
+        retry, _ = recover_before_classification(
+            agent, err, messages=history, api_messages=wire, api_kwargs={}, active_system_prompt="sys"
+        )
+        assert retry is True
+        assert history == before, "persisted history must not be mutated"
+        remaining = sum(
+            1 for m in wire if isinstance(m.get("content"), list)
+            for p in m["content"] if isinstance(p, dict) and p.get("type") == "image_url"
+        )
+        assert remaining <= 16
+        assert agent._model_max_images_per_prompt[("openrouter", "glm53-vlm")] == 16
+

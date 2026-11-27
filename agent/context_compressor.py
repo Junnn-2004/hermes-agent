@@ -12,7 +12,13 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from agent.image_eviction_policy import images_all_within_many_image_limit, latched_retire_count, outbound_image_retire_count, outbound_retired_image_ids
+from agent.image_eviction_policy import (
+    images_all_within_many_image_limit,
+    latched_retire_count,
+    outbound_image_limit_for_agent,
+    outbound_image_retire_count,
+    outbound_retired_image_ids,
+)
 from agent.compression_marker import (
     ELISION_MARKER_MAX_LEN,
     _elision_marker,
@@ -1413,7 +1419,12 @@ def _image_payload(msg: dict[str, Any]) -> list[str]:
     return sources
 
 
-def evict_stale_outbound_tool_images(api_messages: list[dict[str, Any]], retired_ids: Optional[set[str]] = None) -> int:
+def evict_stale_outbound_tool_images(
+    api_messages: list[dict[str, Any]],
+    retired_ids: Optional[set[str]] = None,
+    *,
+    limit: Optional[int] = None,
+) -> int:
     """Drop stale screenshot/vision payloads from the per-call API copy.
 
     Compression's keep-newest pass only runs when prune/compress fires, and the Anthropic
@@ -1443,6 +1454,7 @@ def evict_stale_outbound_tool_images(api_messages: list[dict[str, Any]], retired
         carrier_bytes_newest_first=[sum(map(len, sources)) for _, sources in carriers],
         reserved_bytes=sum(map(len, reserved)),
         many_image_safe=images_all_within_many_image_limit([*reserved, *(x for _, ss in carriers for x in ss)]),
+        limit=limit,
     )
     retire = latched_retire_count(retire, [api_messages[i].get("tool_call_id") for i, _ in carriers], retired_ids)
     pruned = 0

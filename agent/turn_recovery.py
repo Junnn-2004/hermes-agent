@@ -24,9 +24,10 @@ from agent.retry_utils import is_zai_coding_overload_error, zai_coding_overload_
 from agent.error_classifier import FailoverReason, classify_api_error
 from agent.message_sanitization import (
     _looks_like_corrupt_image_rejection, _looks_like_image_content_rejection, _messages_carry_images,
-    _sanitize_messages_non_ascii,
+    _parse_max_images_per_prompt_error, _sanitize_messages_non_ascii,
     _sanitize_messages_surrogates, _sanitize_structure_non_ascii, _sanitize_structure_surrogates,
-    _strip_images_from_messages, _strip_non_ascii, close_interrupted_tool_sequence, record_reasoning_field_rejection,
+    _strip_images_from_messages, _strip_non_ascii, close_interrupted_tool_sequence,
+    record_reasoning_field_rejection, strip_images_for_rejecting_model,
 )
 from agent.thinking_timeout_guidance import build_thinking_timeout_guidance, is_thinking_timeout
 from agent.vision_message_prep import _provider_model_key
@@ -276,6 +277,32 @@ def recover_before_classification(
     # images too, and a turn-wide flag would skip its recovery and fail the turn.
     _model_key = _provider_model_key(agent)
     _rejected = agent._image_rejecting_models
+    _max_images_cap = _parse_max_images_per_prompt_error(_err_body) if _status_ok else None
+    if _max_images_cap is not None:
+        if _max_images_cap <= 0:
+            if _model_key not in _rejected:
+                _rejected.add(_model_key)
+                _vlines(
+                    agent,
+                    "⚠️  Server rejected image content — sending text only to this model; "
+                    "images stay in the session history.",
+                )
+                return True, active_system_prompt
+        else:
+            _caps = getattr(agent, "_model_max_images_per_prompt", None)
+            if not isinstance(_caps, dict):
+                _caps = {}
+                agent._model_max_images_per_prompt = _caps
+            _prev_cap = _caps.get(_model_key)
+            _caps[_model_key] = _max_images_cap if _prev_cap is None else min(_prev_cap, _max_images_cap)
+            if strip_images_for_rejecting_model(agent, api_messages) or _prev_cap != _caps[_model_key]:
+                _vlines(
+                    agent,
+                    f"⚠️  Server allows at most {_caps[_model_key]} image(s) per prompt — "
+                    "retired older screenshots to fit and retrying...",
+                )
+                return True, active_system_prompt
+
     _corrupt = _looks_like_corrupt_image_rejection(_err_body)
     if _status_ok and (_corrupt or (_model_key not in _rejected and _looks_like_image_content_rejection(_err_body))):
         # Send-path only. A rejection says what THIS model accepts, not what the conversation
