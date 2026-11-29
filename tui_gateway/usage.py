@@ -44,10 +44,9 @@ def get_usage(agent) -> dict:
     velocity = getattr(agent, "_stream_velocity", None)
     if velocity is not None:
         usage.update(velocity.snapshot())
-    # Window plans share the canonical feed's allowance without another provider request.
-    from gateway.session_usage import plan_gauge
-    if (gauge := plan_gauge(agent)) is not None:
-        usage["plan_gauge"] = gauge
+    # The window plan's allowance and the prompt cache's live/cold end, as the canonical feed carries them.
+    from gateway.session_usage import status_bar_extras
+    usage.update(status_bar_extras(agent))
     # Live count of background/async subagents (CLI status bar ⛓ parity, same async_delegation registry).
     with contextlib.suppress(Exception):
         from tools.async_delegation import active_count as _async_active_count
