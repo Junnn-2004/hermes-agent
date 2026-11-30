@@ -49,7 +49,7 @@ def get_usage(agent) -> dict:
     usage.update(status_bar_extras(agent))
     # Live count of background/async subagents (CLI status bar ⛓ parity, same async_delegation registry).
     with contextlib.suppress(Exception):
-        from tools.async_delegation import active_count as _async_active_count
+        from agent.subagents.background import active_count as _async_active_count
         usage["active_subagents"] = _async_active_count()
     # Dev-only live credits-spent readout, gated on HERMES_DEV_CREDITS so the payload stays clean otherwise.
     if is_truthy_value(os.environ.get("HERMES_DEV_CREDITS")):

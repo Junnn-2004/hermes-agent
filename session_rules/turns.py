@@ -167,6 +167,12 @@ _EMPTY_TOOL_RESPONSE_NUDGE = (
 
 
 HISTORICAL_TASK_HEADING = "## Historical Task Snapshot"
+# Pre-#44454 alias. A summarizer that still emits it must be replaced, not prepended.
+_LEGACY_ACTIVE_TASK_HEADING = "## Active Task"
+_TASK_SNAPSHOT_HEADINGS = (HISTORICAL_TASK_HEADING, _LEGACY_ACTIVE_TASK_HEADING)
+_HISTORICAL_TASK_SECTION_RE = re.compile(
+    rf"(?ms)^(?:{'|'.join(re.escape(heading) for heading in _TASK_SNAPSHOT_HEADINGS)})\s*\n.*?(?=^## |\Z)"
+)
 
 
 SUMMARY_PREFIX = (
@@ -292,6 +298,15 @@ _SUMMARY_END_MARKER = "--- END OF CONTEXT SUMMARY — respond to the message bel
 _MERGED_PRIOR_CONTEXT_HEADER = "[PRIOR CONTEXT — for reference only; not a new message]"
 _MERGED_SUMMARY_DELIMITER = "[END OF PRIOR CONTEXT — COMPACTION SUMMARY BELOW]"
 
+# Bracketed head every shipped handoff prefix opens with. When the model re-emits the
+# handoff as an assistant reply it keeps this marker but paraphrases the boilerplate
+# after it (#132934), defeating the byte-exact match; the classifier falls back to a
+# marker + compaction-vocabulary check so those rows still classify as handoffs.
+_HANDOFF_MARKER_PREFIX = "[CONTEXT COMPACTION — REFERENCE ONLY]"
+# Opening window the confirmation tokens must land in, and the tokens themselves.
+_PARAPHRASED_HANDOFF_WINDOW = 400
+_PARAPHRASED_HANDOFF_TOKENS = ("compacted", "handoff")
+
 
 # Exact wire text of every shipped prefix, newest-first; stale directives must
 # still be strippable on resume. NEVER edit/reorder entries (byte-pinned); prepend.
@@ -383,25 +398,48 @@ def _content_text_for_contains(content: Any) -> str:
     return "" if content is None else content if isinstance(content, str) else str(content)
 
 
-def _starts_with_summary_prefix(text: str) -> bool:
-    """Return True if *text* begins with any known handoff prefix."""
-    return text.startswith((SUMMARY_PREFIX, LEGACY_SUMMARY_PREFIX, *_HISTORICAL_SUMMARY_PREFIXES))
+def _starts_with_summary_prefix(text: str, paraphrased: bool = False) -> bool:
+    """Return True if *text* begins with any known handoff prefix, or (when
+    *paraphrased*) with the bracketed compaction marker followed by compaction
+    vocabulary in the opening window (model-paraphrased handoff, #132934)."""
+    if text.startswith((
+        SUMMARY_PREFIX,
+        LEGACY_SUMMARY_PREFIX,
+        *_HISTORICAL_SUMMARY_PREFIXES,
+    )):
+        return True
+    return paraphrased and _is_paraphrased_handoff_head(text)
 
 
-def classify_summary_content(content: Any) -> Optional[str]:
+def _is_paraphrased_handoff_head(text: str) -> bool:
+    """Recognize a handoff the model paraphrased behind the bracketed marker.
+
+    The marker alone is not enough (a reply could quote it while discussing
+    compaction), so the boilerplate AFTER the marker must carry compaction
+    vocabulary (the marker's own words never count) and the body must keep the
+    task-snapshot section every committed summary is grounded with."""
+    if not text.startswith(_HANDOFF_MARKER_PREFIX):
+        return False
+    head_end = len(_HANDOFF_MARKER_PREFIX)
+    window = text[head_end:head_end + _PARAPHRASED_HANDOFF_WINDOW].lower()
+    return any(token in window for token in _PARAPHRASED_HANDOFF_TOKENS) and bool(_HISTORICAL_TASK_SECTION_RE.search(text))
+
+
+def classify_summary_content(content: Any, paraphrased: bool = False) -> Optional[str]:
     """Classify how *content* relates to a compaction summary.
     Returns ``"standalone"`` (whole message is a handoff), ``"merged"`` (preserved content +
-    delimiter + summary body), or None."""
+    delimiter + summary body), or None. *paraphrased* enables the marker+vocabulary fallback;
+    pass it only for rows known to be model output (a user may paste the marker)."""
     text = _content_text_for_contains(content).lstrip()
     # Merged summaries carry the handoff prefix after the delimiter; detect it there too.
     if _MERGED_SUMMARY_DELIMITER in text:
         after = text.split(_MERGED_SUMMARY_DELIMITER, 1)[1].lstrip()
-        return "merged" if _starts_with_summary_prefix(after) else None
-    return "standalone" if _starts_with_summary_prefix(text) else None
+        return "merged" if _starts_with_summary_prefix(after, paraphrased) else None
+    return "standalone" if _starts_with_summary_prefix(text, paraphrased) else None
 
 
-def _is_context_summary_content(content: Any) -> bool:
-    return classify_summary_content(content) is not None
+def _is_context_summary_content(content: Any, paraphrased: bool = False) -> bool:
+    return classify_summary_content(content, paraphrased) is not None
 
 
 def _has_compressed_summary_metadata(message: Any) -> bool:
@@ -431,7 +469,19 @@ def _is_context_summary_message(message: Any) -> bool:
     """Return True for summary handoff messages by metadata or content."""
     if not isinstance(message, dict):
         return False
-    return _has_compressed_summary_metadata(message) or _is_context_summary_content(message.get("content"))
+    # Paraphrased echoes are model output; a user pasting the marker stays a user turn.
+    return _has_compressed_summary_metadata(message) or _is_context_summary_content(
+        message.get("content"), paraphrased=_may_carry_paraphrased_handoff(message)
+    )
+
+
+def _may_carry_paraphrased_handoff(message: Mapping[str, Any]) -> bool:
+    """Only a finished assistant text reply can be a paraphrased handoff echo (#132934).
+
+    A user may paste the marker, and a tool result may quote it. An assistant row that
+    issued tool calls is live work: classifying it as a handoff drops the row and orphans
+    its tool results."""
+    return message.get("role") == "assistant" and not message.get("tool_calls")
 
 
 def _is_blank_user_turn(message: Any) -> bool:
