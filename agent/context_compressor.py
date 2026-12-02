@@ -61,9 +61,10 @@ from agent.replayed_reasoning import codex_reasoning_replay_tokens, strip_opaque
 from agent.context_default_record import last_defaulted_context_length
 from agent.redact import redact_derived_text, redact_sensitive_text
 from session_rules import turns as _turns
-from session_rules.turns import drop_stale_api_content
+from session_rules.turns import carry_summary_into_replay_sidecars, drop_stale_api_content
 from persistence.core.errors import PersistenceError
 from tools.todo_tool import TODO_INJECTION_HEADER
+from tools.patch_parser import patch_shape
 from tools.results import strip_archive_list
 from session_rules.turns import _content_text_for_contains, is_compaction_summary_message, user_originated_turn_view
 from session_rules.turns import (
@@ -1873,7 +1874,8 @@ _TOOL_RESULT_SUMMARIZERS = {
     "read_file": _sum_template("[read_file] read {path} from line {offset} ({content_len:,} chars)", path="?", offset=1),
     "write_file": _sum_write_file,
     "search_files": _sum_search_files,
-    "patch": _sum_template("[patch] {mode} in {path} ({content_len:,} chars result)", mode="replace", path="?"),
+    "patch": lambda name, args, *rest, _sum=_sum_template("[patch] {shape} in {path} ({content_len:,} chars result)", path="?"):
+        _sum(name, {**args, "shape": getattr(patch_shape(args), "value", "replace")}, *rest),
     **dict.fromkeys(
         ("browser_navigate", "browser_click", "browser_snapshot", "browser_type", "browser_scroll", "browser_vision"),
         _sum_browser,
@@ -1902,8 +1904,6 @@ def _json_dict(text: Any) -> dict:
     """Parse ``text`` as a JSON object; ``{}`` for empty, invalid, or non-object input."""
     try:
         parsed = json.loads(text) if text else {}
-    # Just-loaded / actively-referenced skills survive verbatim (#32106). Pass-4 pressure demotion overrides
-    # this.
     except (json.JSONDecodeError, TypeError):
         return {}
     return parsed if isinstance(parsed, dict) else {}
@@ -1999,8 +1999,8 @@ def _memory_provider_section(memory_context: str) -> str:
 _SECTION_INSTRUCTIONS: dict[bool, dict[str, str]] = {
     True: {
         "language": (
-            "Write the summary in the same language the user was using in the "
-            "conversation — do not translate or switch to English. "
+            "Write the summary in the language of the user's own messages (not assistant replies, earlier "
+            "summaries, or tool output) — do not translate or switch to English. "
         ),
         "historical_task": """[THE SINGLE MOST IMPORTANT FIELD. Identify the user's most recent unfulfilled
 input precisely, but summarize it in your own words rather than copying long
@@ -2040,9 +2040,8 @@ If no outstanding task exists, write "None."]""",
     },
     False: {
         "language": (
-            "This session contains no user-authored turns. Write the summary in the dominant language of the "
-            "source turns; if they are mixed, use the language of the most recent natural-language assistant "
-            "turn. Do not translate, invent a user, or attribute any request to a user. "
+            "This session contains no user-authored turns. Write the summary in the dominant natural language of "
+            "the source turns being summarized. Do not translate, invent a user, or attribute any request to a user. "
         ),
         "historical_task": f"""[NO user-authored turn exists in this session. Write exactly:
 {_NO_USER_TASK_SENTINEL}
@@ -3804,8 +3803,8 @@ Write only the summary body. Do not include any preamble or prefix."""
         # Auth/permission/quota failures are not retryable: flag so compress() preserves the
         # session. A distinct summary_model still gets the one-shot main-model fallback.
         if access_error:
-            # Field name kept for caller compatibility; now covers the whole access/quota class.
-            self._last_summary_auth_failure = True
+            self._last_summary_auth_failure = True  # name kept for callers; covers the access/quota class
+            self._clear_fallback_latch_after_access_error()  # #138469
         if kind.json_decode and not kind.model_not_found and not kind.timeout:
             logger.error(
                 "Context compression failed: auxiliary LLM returned a non-JSON response. provider=%s "
@@ -4478,11 +4477,9 @@ Write only the summary body. Do not include any preamble or prefix."""
             # header after its end marker lets _has_merged_inflight_replay
             # (used by _ensure_compressed_has_user_turn) see intent as present
             # instead of inserting a second copy of the same request.
-            carrier["content"] = _append_text_to_content(
-                carrier.get("content"),
-                "\n\n" + _INFLIGHT_TASK_REPLAY_HEADER + "\n" + task_text,
-            )
-            drop_stale_api_content(carrier)
+            restated = "\n\n" + _INFLIGHT_TASK_REPLAY_HEADER + "\n" + task_text
+            carrier["content"] = _append_text_to_content(carrier.get("content"), restated)
+            carry_summary_into_replay_sidecars(carrier, suffix=restated)
             # The carrier absorbed a durable user turn: record its uid (merge witness).
             record_absorbed_message(carrier, inflight)
             return compressed
@@ -4913,18 +4910,19 @@ Write only the summary body. Do not include any preamble or prefix."""
         if force_user_leading and summary_role == "user":
             # Anthropic/Bedrock: summary must lead the first visible message; the real request
             # follows the end marker.
-            msg["content"] = _append_text_to_content(old_content, summary + "\n\n" + _SUMMARY_END_MARKER + "\n\n", prepend=True)
+            prefix, suffix = summary + "\n\n" + _SUMMARY_END_MARKER + "\n\n", ""
+            msg["content"] = _append_text_to_content(old_content, prefix, prepend=True)
         else:
             # Old tail content is kept as delimited reference BEFORE the summary; the end marker goes last.
+            prefix = _MERGED_PRIOR_CONTEXT_HEADER + "\n"
             suffix = "\n\n" + _MERGED_SUMMARY_DELIMITER + "\n\n" + summary + "\n\n" + _SUMMARY_END_MARKER
             msg["content"] = _append_text_to_content(
-                _append_text_to_content(old_content, suffix, prepend=False),
-                _MERGED_PRIOR_CONTEXT_HEADER + "\n", prepend=True,
+                _append_text_to_content(old_content, suffix, prepend=False), prefix, prepend=True,
             )
         # Frontends use this to detect a summary-prefixed message.
         msg[COMPRESSED_SUMMARY_METADATA_KEY], msg[COMPRESSED_SUMMARY_HAS_USER_TURN_KEY] = True, bool(self._summary_has_user_turn)
-        # Rewritten content: drop the stale api_content sidecar so replay can't resend pre-merge bytes.
-        drop_stale_api_content(msg)
+        # The converters replay native sidecars instead of content: carry the added text into them.
+        carry_summary_into_replay_sidecars(msg, prefix=prefix, suffix=suffix)
 
     def _finalize_compressed(
         self, compressed: list[dict[str, Any]], messages: list[dict[str, Any]], n_messages: int,
