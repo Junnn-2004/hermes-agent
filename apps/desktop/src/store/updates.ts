@@ -11,9 +11,11 @@ import { $apiRequestScope, connectionScoped, profileScoped } from '@/api/client'
 import type {
   DesktopUpdateApplyOptions,
   DesktopUpdateApplyResult,
+  DesktopUpdatePrestagePreference,
   DesktopUpdateProgress,
   DesktopUpdateStage,
   DesktopUpdateStatus,
+  DesktopUpdateStatusPatch,
   DesktopVersionInfo,
   HermesConnection
 } from '@/global'
@@ -60,6 +62,52 @@ export const $updateApply = atom<UpdateApplyState>(IDLE)
 export const $updateChecking = atom<boolean>(false)
 export const $updateOverlayOpen = atom<boolean>(false)
 export const $updateStatus = atom<DesktopUpdateStatus | null>(null)
+export const $prestageUpdates = atom<DesktopUpdatePrestagePreference | null>(null)
+
+export async function refreshPrestagePreference(): Promise<DesktopUpdatePrestagePreference | null> {
+  const getPrestage = typeof window === 'undefined' ? undefined : window.hermesDesktop?.updates?.getPrestage
+
+  if (!getPrestage) {
+    return null
+  }
+
+  try {
+    const next = await getPrestage()
+    $prestageUpdates.set(next)
+
+    return next
+  } catch {
+    return null
+  }
+}
+
+export async function setPrestagePreference(enabled: boolean): Promise<DesktopUpdatePrestagePreference | null> {
+  const setPrestage = typeof window === 'undefined' ? undefined : window.hermesDesktop?.updates?.setPrestage
+
+  if (!setPrestage) {
+    return null
+  }
+
+  const next = await setPrestage(enabled)
+  $prestageUpdates.set(next)
+
+  return next
+}
+
+export function ingestUpdateStatusPatch(patch: DesktopUpdateStatusPatch): void {
+  const current = $updateStatus.get()
+
+  if (!current || current.error || current.retirement) {
+    return
+  }
+
+  $updateStatus.set({
+    ...current,
+    preparedVersion: patch.preparedVersion ?? (patch.prestageStatus === 'ready' ? current.preparedVersion : undefined),
+    prestageStatus: patch.prestageStatus,
+    prestageSupported: patch.prestageSupported
+  })
+}
 
 // Client and backend are independently updatable; each keeps its own state.
 export const $backendUpdateStatus = atom<DesktopUpdateStatus | null>(null)
@@ -1362,6 +1410,7 @@ function ingestProgress(payload: DesktopUpdateProgress): void {
 }
 
 let pollerStarted = false
+let statusPatchUnsub: (() => void) | null = null
 let versionScopeUnsub: (() => void) | null = null
 let lastVersionScopeKey: string | undefined
 
@@ -1395,6 +1444,7 @@ export function startUpdatePoller(): void {
   lastVersionScopeKey = versionScopeKey()
   void refreshDesktopVersion()
   bridge.onProgress(ingestProgress)
+  statusPatchUnsub = bridge.onStatus?.(ingestUpdateStatusPatch) ?? null
 
   // The reported version belongs to the request scope, local or remote. Watch
   // both stores: a profile switch changes $apiRequestScope but not $connection.
@@ -1419,6 +1469,8 @@ export function startUpdatePoller(): void {
 }
 
 export function stopUpdatePoller(): void {
+  statusPatchUnsub?.()
+  statusPatchUnsub = null
   versionScopeUnsub?.()
   versionScopeUnsub = null
   lastVersionScopeKey = undefined
