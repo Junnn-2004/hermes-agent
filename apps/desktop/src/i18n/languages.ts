@@ -1,3 +1,5 @@
+import './register-korean'
+
 import { LOCALE_ENDONYMS, RTL_LOCALES } from '@hermes/shared/i18n'
 
 import { normalize } from '@/lib/text'
@@ -38,12 +40,6 @@ export const LOCALE_OPTIONS = [
     name: LOCALE_ENDONYMS.ja,
     englishName: 'Japanese',
     configValue: 'ja'
-  },
-  {
-    id: 'ko',
-    name: '한국어',
-    englishName: 'Korean',
-    configValue: 'ko'
   },
   {
     id: 'ar',
@@ -136,7 +132,7 @@ export function languageOptions(): LanguageOption[] {
   return options
 }
 
-const LOCALE_ALIASES: Record<string, BundledLocale> = {
+const LOCALE_ALIASES: Record<string, Locale> = {
   en: 'en',
   'en-us': 'en',
   en_us: 'en',
@@ -235,7 +231,7 @@ export function normalizeLocale(value: unknown): Locale {
 
   const alias = LOCALE_ALIASES[normalize(value)]
 
-  if (alias) {
+  if (alias && isLocale(alias)) {
     return alias
   }
 
@@ -245,10 +241,13 @@ export function normalizeLocale(value: unknown): Locale {
 }
 
 export function isSupportedLocaleValue(value: unknown): boolean {
-  return (
-    typeof value === 'string' &&
-    (LOCALE_ALIASES[normalize(value)] != null || isRegisteredLocale(normalizeLocaleId(value)))
-  )
+  if (typeof value !== 'string') {
+    return false
+  }
+
+  const alias = LOCALE_ALIASES[normalize(value)]
+
+  return (alias != null && isLocale(alias)) || isRegisteredLocale(normalizeLocaleId(value))
 }
 
 /** OS tags can include regions absent from the picker aliases, such as ru-UA. */
@@ -259,13 +258,14 @@ export function osPreferredLocale(tag: string | null | undefined): Locale | null
 
   const exact = LOCALE_ALIASES[normalize(tag)]
 
-  if (exact) {
+  if (exact && isLocale(exact)) {
     return exact
   }
 
   const base = tag.split(/[-_]/)[0]
+  const baseAlias = base ? LOCALE_ALIASES[normalize(base)] : undefined
 
-  return (base && LOCALE_ALIASES[normalize(base)]) || null
+  return baseAlias && isLocale(baseAlias) ? baseAlias : null
 }
 
 /** An explicit choice must win even when it differs from the OS language. */

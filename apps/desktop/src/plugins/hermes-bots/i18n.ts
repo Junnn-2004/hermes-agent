@@ -469,7 +469,41 @@ const en: BotsMessages = {
 }
 
 const ko: BotsMessages = {
-  canonical: CANONICAL_GROUP_LOCALES.ko,
+  canonical: {
+    ...CANONICAL_GROUP_LOCALES.en,
+    openGroup: '그룹 대화 열기',
+    loadingGroup: '그룹 대화 불러오는 중…',
+    loadingGroups: '게이트웨이 그룹 대화 불러오는 중…',
+    emptyGroups: '게이트웨이 그룹 대화가 없습니다.',
+    driverUnavailable:
+      '그룹 대화 실행기를 사용할 수 없습니다. 이 그룹 대화를 가진 게이트웨이를 업데이트하거나 다시 연결하세요.',
+    invalidLogCursor: '대화방 기록 커서가 올바르지 않습니다',
+    allowOnce: '이번만 허용',
+    deny: '거부',
+    discardUnknown: '결과를 알 수 없는 작업 버리기',
+    discardWarning: '이미 실제 변경이 일어났을 수 있습니다. 버려도 되돌려지지 않습니다.',
+    confirmDiscard: '버리기 확인',
+    unconfirmedSend: '이전 전송이 확인되지 않았습니다. 다른 메시지를 보내기 전에 원래 내용으로 다시 시도하세요.',
+    restoredPendingSend: '확인되지 않은 전송을 복원했습니다. 다른 메시지를 보내기 전에 다시 시도하세요.',
+    groupMessage: '그룹 메시지',
+    attachFiles: '파일 첨부',
+    removeAttachment: '첨부 파일 제거',
+    uploadFailed: '업로드 실패',
+    roomStopped: '그룹 중지됨',
+    roomDisbanded: '그룹 해체됨',
+    authorityLost: '그룹 소유권 변경됨',
+    workLimitReached: '그룹 작업 한도 도달',
+    turnFailed: '턴 실패',
+    turnCancelled: '턴 취소됨',
+    turnDeferred: '턴 보류됨',
+    memberUnavailable: '멤버를 사용할 수 없음',
+    members: '멤버',
+    memberWorking: '작업 중',
+    memberQueued: '대기 중',
+    groupWorking: '그룹이 작업 중입니다…'
+  },
+  crossGateway: CROSS_GATEWAY_GROUP_LOCALES.en,
+  waiting: TEAMMATE_WAIT_LOCALES.en,
   editor: {
     fullConfigHint:
       '전체 설정에는 더 새로운 게이트웨이가 필요합니다(Hermes를 업데이트한 뒤 게이트웨이를 다시 시작하세요).',
@@ -516,8 +550,6 @@ const ko: BotsMessages = {
       '기능 카탈로그에는 더 새로운 게이트웨이가 필요합니다(Hermes를 업데이트한 뒤 게이트웨이를 다시 시작하세요).',
     emptySkillsHint: '“빈 상태로 만들기”가 선택되어 있어 기본 제공 스킬을 설치하지 않습니다.',
     defaultToolsHint: '모두 선택하거나 모두 해제하면 기본 도구 모음 동작을 유지합니다.',
-    catalog: '카탈로그',
-    catalogInstalled: '카탈로그 · 설치됨',
     mcpHint:
       '설정된 서버는 기본 프로필에서 복사하고, 카탈로그 항목은 기본 제공 MCP 메뉴입니다. API 키가 필요한 항목은 먼저 설정을 거칩니다(자격 증명은 키 공유 설정을 따릅니다).',
     creating: '만드는 중…',
@@ -545,6 +577,7 @@ const ko: BotsMessages = {
     createdOn: (name, target) => `${target}에 봇 “${name}”을(를) 만들었습니다`
   },
   roster: {
+    ...ROSTER_CHROME['en'],
     search: '봇과 그룹 대화 검색',
     searchPlaceholder: '봇과 그룹 대화 검색…',
     newBotOrGroup: '새 봇 또는 그룹 대화',
@@ -648,6 +681,9 @@ const ko: BotsMessages = {
     openUnreachableMessage: '온라인 상태인지 확인한 뒤 다시 시도해 주세요.',
     openChatFailedTitle: botName => `${botName}의 대화를 열지 못했습니다`,
     openChatFailedMessage: '다시 시도해 주세요.',
+    openReasonParked: name => `${name}이(가) 지금 이 기기에서 실행 중이 아닙니다 — 잠시 후 다시 시도하세요.`,
+    openReasonUnreachable: '봇이 실행 중인 기기에 연결할 수 없습니다 — 켜져 있고 연결되어 있는지 확인하세요.',
+    openReasonTimeout: name => `${name}의 응답이 너무 오래 걸렸습니다 — 다시 시도하세요.`,
     openGateways: '게이트웨이 열기',
     chatEmpty: '메시지를 보내 대화를 시작하세요.',
     kickoff: '안녕하세요. 자기소개를 해 주세요!'
@@ -676,6 +712,7 @@ const ko: BotsMessages = {
     generating: '생성 중…'
   },
   group: {
+    ...GROUP_CHAT_LOCALES.en,
     newTitle: '새 그룹 대화',
     manageDesc: '봇은 여러 그룹 대화에 참여할 수 있습니다. 참여 정보는 모든 기기에 동기화됩니다.',
     manageTitle: '그룹 관리',
@@ -753,29 +790,7 @@ const ko: BotsMessages = {
     answerTo: member => `@${member}에게 답변`
   },
   tools: {
-    installHint: name => `“${name}”을(를) 설치하고 위 목록에 추가`,
-    installed: name => `스킬 “${name}”을(를) 설치했습니다`,
-    installFailed: name => `“${name}”을(를) 설치하지 못했습니다`,
-    searchHint: '커뮤니티와 알려진 출처를 검색하는 중 — 10초 정도 걸릴 수 있습니다…',
-    resizeHint: '모서리를 끌어 크기를 바꾸세요.',
-    addServerFailed: '서버를 추가하지 못했습니다',
-    noTarget: '대상 프로필이 없습니다',
-    setKeyFailed: key => `${key}을(를) 설정하지 못했습니다`,
-    configured: name => `${name} 설정 완료`,
-    authenticated: name => `${name} 인증 완료`,
-    testFailed: '설정 후 서버 테스트에 실패했습니다',
-    completeSignIn: '브라우저에서 로그인을 마치세요...',
-    needsSetup: keys => `설정 필요 (${keys}) — 앱 안에서 설정하려면 게이트웨이를 다시 시작하세요`,
-    setUpDone: '설정 완료 ✓',
-    saveTest: '저장 후 테스트',
-    authorizing: '승인 중…',
-    working: '작업 중…',
-    setupFailed: '설정에 실패했습니다',
-    signIn: '로그인…',
-    setUp: '설정…',
-    skillsHub: 'Hermes 스킬 허브',
     filterSkills: '스킬 필터링…',
-    searchHub: '허브 검색 (커뮤니티 및 알려진 출처)…',
     noMcpServers: '설정이나 목록에 MCP 서버가 없습니다.'
   },
   screen: {
@@ -806,6 +821,9 @@ const ko: BotsMessages = {
     portalWatching: '실시간 · 봇이 제어 중',
     portalYouControl: '실시간 · 내가 제어 중',
     portalOtherControls: '실시간 · 다른 사용자가 제어 중',
+    holderAgent: '봇',
+    holderYou: '나',
+    holderViewer: '보기 전용',
     portalStopped: '중지됨',
     portalNotInstalled: '호스트에 설치되지 않음',
     portalUnsupported: '이 호스트에서는 사용할 수 없음',

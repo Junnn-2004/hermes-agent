@@ -1,11 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { redesignNavigationCopy } from '@/app/settings/redesign-navigation-copy'
 import type { HermesConfigRecord } from '@/hermes'
 
-import { TRANSLATIONS } from './catalog'
+import { isBundledLocale, TRANSLATIONS } from './catalog'
 import { type I18nConfigClient, I18nProvider, useI18n } from './context'
-import { registerAppLocale } from './registry'
+import { registerAppLocale, resolveTranslations } from './registry'
 import { $requestedLocale } from './runtime'
 import type { Locale } from './types'
 
@@ -100,7 +101,7 @@ describe('I18nProvider', () => {
     await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
 
     expect(screen.getByTestId('locale').textContent).toBe(locale)
-    expect(screen.getByTestId('label').textContent).toBe(TRANSLATIONS[locale].language.label)
+    expect(screen.getByTestId('label').textContent).toBe(resolveTranslations(locale).language.label)
     expect(screen.getByTestId('label').textContent).not.toBe(TRANSLATIONS.en.language.label)
     expect(screen.getByTestId('save').textContent).not.toBe(TRANSLATIONS.en.common.save)
     expect(configClient.saveConfig).not.toHaveBeenCalled()
@@ -431,5 +432,11 @@ describe('I18nProvider', () => {
     expect(screen.getByTestId('locale').textContent).toBe('ja')
 
     vi.useRealTimers()
+  })
+
+  it('keeps Korean working through the app-locale registry without breaking redesign copy lookups', () => {
+    expect(isBundledLocale('ko')).toBe(false)
+    expect(redesignNavigationCopy('ko').accountPlan).toBe('Account & Plan')
+    expect(resolveTranslations('ko', 'redesign').common.save).toBe('저장')
   })
 })

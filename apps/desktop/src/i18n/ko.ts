@@ -1,8 +1,8 @@
 import { defineFieldCopy } from '@/app/settings/field-copy'
 
-import { defineLocale } from './define-locale'
+import { defineLocale, type TranslationOverrides } from './define-locale'
 
-export const ko = defineLocale({
+export const koOverrides: TranslationOverrides = {
   common: {
     apply: '적용',
     back: '뒤로',
@@ -2273,9 +2273,6 @@ export const ko = defineLocale({
           ...(prompts ? [`프롬프트 ${prompts}개`] : []),
           ...(resources ? [`리소스 ${resources}개`] : [])
         ].join(', ')} 사용 중`,
-      catalogEnvRequired: '설치하기 전에 필수 값을 입력하세요.',
-      catalogInstallFailed: name => `${name}을(를) 설치하지 못했습니다`,
-      catalogLoading: 'MCP 카탈로그 불러오는 중...',
       costTokens: tokens => `호출당 약 ${tokens} 토큰`,
       deepLinkConfirm: '서버 추가',
       deepLinkDescription:
@@ -2629,10 +2626,6 @@ export const ko = defineLocale({
       actionFailed: '스킬 작업 실패',
       actionLog: '작업 로그',
       alreadyInstalled: (name: string) => `“${name}”: 이미 설치되어 있습니다`,
-      pickerTitle: '스킬 허브',
-      pickerBrowse: '전체 허브 둘러보기',
-      pickerHide: '허브 탐색기 숨기기',
-      pickerHint: '스킬에서 "+ 이 에이전트에 추가"를 누르면 설치되어 위 목록에 나타납니다.',
       loadFailed: '스킬 허브를 불러오지 못했습니다',
       previewFailed: '스킬을 미리 보지 못했습니다',
       scanFailed: '보안 검사에 실패했습니다',
@@ -3326,10 +3319,7 @@ export const ko = defineLocale({
       installDeviceDesc:
         'Hermes를 로컬에 설치한 뒤 이 컴퓨터에서 새 대화를 엽니다. 확인하기 전에는 아무것도 설치하지 않습니다.',
       installDeviceTitle: '이 기기로 전환할까요?',
-      localDevice: '이 기기(로컬 백엔드 — Hermes가 없으면 설치하고, 있으면 새 대화를 엽니다)',
-      switchDeviceConfirm: '전환',
-      switchDeviceDesc: '이 컴퓨터에서 새 대화를 엽니다. 지금 있는 대화는 다른 게이트웨이에 그대로 남습니다.',
-      switchDeviceTitle: '이 기기로 전환할까요?'
+      localDevice: '이 기기(로컬 백엔드 — Hermes가 없으면 설치하고, 있으면 새 대화를 엽니다)'
     },
     remoteOverride: {
       menuItem: '원격 호스트에 연결…',
@@ -3828,7 +3818,6 @@ export const ko = defineLocale({
       ageDay: '일',
       ageHour: '시간',
       ageMin: '분',
-      continuationOrigin: '자동 이어 가기 — 이 대화는 압축된 뒤 이어서 진행되었습니다',
       unarchive: '보관 해제'
     },
     dateDivider: {
@@ -3902,7 +3891,6 @@ export const ko = defineLocale({
 
   composer: {
     message: '메시지',
-    wakingProfile: profile => `${profile} 프로필을 시작하는 중…`,
     placeholderStarting: 'Hermes 시작 중...',
     placeholderReconnecting: 'Hermes에 다시 연결하는 중…',
     placeholderFollowUp: '후속 메시지 보내기',
@@ -5970,16 +5958,13 @@ export const ko = defineLocale({
       valuePlaceholder: '값'
     },
     card: {
-      alsoLocal: '이 기기에서도 실행됨',
       fact: {
         tools: count => `도구 ${count}개`,
         toolsOff: count => `도구 ${count}개 꺼짐`,
         toolsOn: count => `도구 ${count}개 켜짐`,
         toolsSomeOn: (total, on) => `도구 ${total}개 중 ${on}개 켜짐`
       },
-      hostedTwin: '관리형 버전 있음',
       inCatalog: 'Hermes 카탈로그에 있음',
-      kindCatalog: 'MCP · 카탈로그',
       kindCustom: 'MCP · 사용자 지정',
       kindManaged: '관리형',
       kindPlugin: plugin => `MCP · 플러그인 ${plugin}`,
@@ -6011,7 +5996,6 @@ export const ko = defineLocale({
       verb: {
         authenticate: '인증',
         connect: '연결',
-        install: '설치',
         openLogs: '로그 열기',
         reconnect: '다시 연결',
         stopWaiting: '기다리기 중지',
@@ -6024,7 +6008,6 @@ export const ko = defineLocale({
       advanced: '고급',
       advancedHint: 'mcp.json 항목과 로그',
       appSwitch: name => `Hermes가 ${name}을(를) 사용할 수 있음`,
-      bothOn: name => `둘 다 켜져 있어 Hermes에 ${name} 도구가 모두 두 번씩 보입니다.`,
       connectEnded: '로그인이 끝나지 않았습니다.',
       connectOpenAgain: '링크 다시 열기',
       disconnect: '연결 해제',
@@ -6043,11 +6026,7 @@ export const ko = defineLocale({
       rulesReadOnly: '지금은 규칙을 바꿀 수 없습니다.',
       rulesSignIn: '여기서 Hermes가 할 수 있는 일을 바꾸려면 로그인하세요.',
       tokensPerCall: '호출당 토큰',
-      turnOffLocal: '로컬 서버 끄기',
-      usesPerMonth: '30일간 사용 횟수',
-      wayHosted: '관리형',
-      wayNotConnected: name => `아직 연결되지 않았습니다. 브라우저에서 ${name}에 로그인하세요.`,
-      waysTitle: name => `${name} 실행 위치`
+      usesPerMonth: '30일간 사용 횟수'
     },
     filterCategory: '분류',
     group: {
@@ -6117,7 +6096,6 @@ export const ko = defineLocale({
       needsAuthBody: '로그인 정보는 이 컴퓨터에 남고 밖으로 나가지 않습니다.',
       needsAuthTitle: name => `도구를 읽으려면 ${name}에 로그인하세요.`,
       noMatch: '이 필터에 맞는 도구가 없습니다.',
-      notInstalledBody: '이 기기에 설치하면 제공하는 도구를 볼 수 있습니다.',
       offBody: '위 스위치로 켜면 제공하는 도구를 읽어 옵니다.',
       offTitle: name => `${name}이(가) 꺼져 있습니다.`,
       quickEverythingOn: '모두 켜기',
@@ -6356,4 +6334,6 @@ export const ko = defineLocale({
     unavailable: '이 설정을 바꾸려면 Hermes 백엔드를 업데이트하세요.',
     whatIsCollected: '세는 항목'
   }
-})
+}
+
+export const ko = defineLocale(koOverrides)

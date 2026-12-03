@@ -1,3 +1,5 @@
+import './register-korean'
+
 export { BUNDLED_LOCALES, isBundledLocale, TRANSLATIONS } from './catalog'
 export {
   getConfigDisplayLanguage,
