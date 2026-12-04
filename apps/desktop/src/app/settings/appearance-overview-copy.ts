@@ -120,6 +120,26 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
   }
 }
 
+const KO_COPY: AppearanceOverviewCopy = {
+  intro: 'Hermes의 화면 모양을 골라 보세요. 기본 옵션은 아래에 있고, 나머지는 고급 설정에 있어요.',
+  reading: '읽기 및 표시',
+  size: '글자 크기',
+  sizeDescription: '채팅 글자와 입력창 크기를 조절해요.',
+  small: '작게',
+  default: '기본',
+  large: '크게',
+  languageDescription: '인터페이스 언어예요. 채팅은 직접 입력한 언어로 계속 진행돼요.',
+  tips: '팁 및 가이드 투어',
+  tipsDescription: '앱에 익숙해질 때까지 가끔 힌트를 보여줘요. 30일 뒤 자동으로 꺼져요.',
+  artwork: '배경 아트워크',
+  artworkDescription: '앱 뒤에 아트워크를 표시해요. 끄면 기본 단색 배경과 질감만 남아요.',
+  advancedDescription: '테마, 배율, 글꼴, 채팅 세부 표시 및 창 레이아웃'
+}
+
 export function appearanceOverviewCopy(locale: string): AppearanceOverviewCopy {
+  if (locale === 'ko') {
+    return KO_COPY
+  }
+
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }

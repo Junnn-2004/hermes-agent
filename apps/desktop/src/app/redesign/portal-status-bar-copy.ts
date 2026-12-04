@@ -18,8 +18,17 @@ const copy = {
   ar: { collapse: 'طي شريط الحالة', open: 'فتح شريط الحالة' }
 } satisfies Record<BundledLocale, StatusBarCopy>
 
+const KO_COPY: StatusBarCopy = {
+  collapse: '상태 표시줄 접기',
+  open: '상태 표시줄 열기'
+}
+
 export function usePortalStatusBarCopy(): StatusBarCopy {
   const { locale } = useI18n()
+
+  if (locale === 'ko') {
+    return KO_COPY
+  }
 
   return isBundledLocale(locale) ? copy[locale] : copy.en
 }

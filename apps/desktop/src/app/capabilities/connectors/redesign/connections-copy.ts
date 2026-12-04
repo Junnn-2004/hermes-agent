@@ -1,7 +1,7 @@
 import { isBundledLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
-import { ar, ja, ru, zh, zhHant } from './connections-copy-intl'
+import { ar, ja, ko, ru, zh, zhHant } from './connections-copy-intl'
 import { de, es, fr } from './connections-copy-latin'
 import type { ToolFacet } from './filter-logic'
 import type { ConnectionCategoryId, ConnectionSubgroupId } from './taxonomy'
@@ -454,6 +454,10 @@ function bundledLocaleOf(locale: string): BundledLocale {
 }
 
 export function connectionsCopy(locale: string): ConnectionsCopy {
+  if (locale.toLowerCase() === 'ko') {
+    return ko
+  }
+
   return COPY[bundledLocaleOf(locale)]
 }
 

@@ -49,6 +49,8 @@ export interface AppLocaleRegistration {
    *  plugins) or a flat `{ "common.save": "Zapisz" }` map (YAML packs).
    *  Missing keys fall back to the bundled catalog, then English. */
   translations?: FlatMessages | Record<string, unknown> | TranslationOverride<Translations>
+  /** Optional redesigned-shell wording layered over `translations` when the window renders the redesign shell. */
+  redesignTranslations?: TranslationOverride<Translations>
 }
 
 /** What one source said about a language, minus the strings. */
@@ -63,6 +65,7 @@ interface Entry extends RegisteredLocaleMeta {
   id: Locale
   /** Nested, already unflattened; adapted against the base at resolve time. */
   translations?: Record<string, unknown>
+  redesignTranslations?: TranslationOverride<Translations>
 }
 
 /** Which shell's wording a catalog is in. Classic is the base catalog verbatim. */
@@ -117,7 +120,8 @@ function makeEntry(id: Locale, registration: AppLocaleRegistration, source: AppL
     endonym: registration.endonym?.trim() || undefined,
     englishName: registration.englishName?.trim() || undefined,
     rtl: registration.rtl,
-    translations: registration.translations ? toTree(registration.translations, baseCatalog(id)) : undefined
+    translations: registration.translations ? toTree(registration.translations, baseCatalog(id)) : undefined,
+    redesignTranslations: registration.redesignTranslations
   }
 }
 
@@ -263,6 +267,10 @@ export function resolveTranslations(locale: Locale, shell: ShellWording = curren
         value,
         adaptStringOverrides(value, entry.translations) as TranslationOverride<Translations>
       )
+    }
+
+    if (shell === 'redesign' && entry.redesignTranslations) {
+      value = mergeTranslations<Translations>(value, entry.redesignTranslations)
     }
   }
 

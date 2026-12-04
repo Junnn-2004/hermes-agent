@@ -384,7 +384,50 @@ const COPY: Record<BundledLocale, PortalProjectsCopy> = {
   }
 }
 
+const KO_COPY: PortalProjectsCopy = {
+  newChat: '새 채팅',
+  newChatIn: project => `${project}에서 새 채팅`,
+  projectActions: project => `프로젝트 작업: ${project}`,
+  renameLabel: project => `${project} 이름 변경`,
+  addFolder: '폴더 추가…',
+  attachFolder: '폴더 연결…',
+  choosingFolder: '폴더 선택 중…',
+  removeFolder: '폴더 제거',
+  deleteProject: '프로젝트 삭제',
+  deleteConfirmTitle: project => `“${project}” 프로젝트를 삭제할까요?`,
+  attachedFolderToast: project => `${project}에 폴더를 연결했어요.`,
+  deletedToast: project => `${project}을(를) 삭제했어요.`,
+  createdToast: project => `${project}을(를) 만들었어요.`,
+  createTitle: '새 프로젝트 만들기',
+  createForAgent: agent => `${agent}용 프로젝트를 만들어요.`,
+  createForAgentAndMove: (agent, session) => `${agent}용 프로젝트를 만들고 ${session}을(를) 이동해요.`,
+  nameLabel: '이름',
+  namePlaceholder: '출시 준비',
+  nameTooLong: max => `사이드바에 잘 표시되도록 ${max}자 이하로 입력해 주세요.`,
+  nameDuplicate: name => `이 에이전트에 “${name}” 이름의 프로젝트가 이미 있어요.`,
+  undo: '실행 취소',
+  folderLabel: '폴더',
+  optionalLabel: '선택 사항',
+  folderHint: '이 프로젝트의 새 채팅은 Git과 파일 도구가 연결된 상태로 이 폴더에서 시작돼요.',
+  creating: '만드는 중…',
+  createAndMove: '만들고 이동',
+  createProject: '프로젝트 만들기',
+  importPrompt: count => `로컬에 분류된 프로젝트 채팅 ${count}개를 이 Hermes와 동기화할까요?`,
+  importSync: '동기화',
+  importSyncing: '동기화 중…',
+  importDismiss: '닫기',
+  importRetry: count => `로컬 프로젝트 분류 ${count}개 동기화…`,
+  importPartial: (imported, failed) =>
+    `채팅 ${imported}개를 동기화했어요. ${failed}개는 실패했으며 다시 시도할 수 있어요.`,
+  importDone: count => `로컬 프로젝트 분류 ${count}개를 이 Hermes와 동기화했어요.`,
+  importNothing: '모든 로컬 프로젝트 분류가 이미 동기화되었거나 더 이상 적용되지 않아요.'
+}
+
 export function portalProjectsCopy(locale: string): PortalProjectsCopy {
+  if (locale === 'ko') {
+    return KO_COPY
+  }
+
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }
 

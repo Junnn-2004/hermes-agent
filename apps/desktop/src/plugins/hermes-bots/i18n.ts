@@ -42,6 +42,13 @@ import { GROUP_SURFACE_FR } from './group-surface-fr'
 import { GROUP_SURFACE_RU } from './group-surface-ru'
 import { bind, type Bound } from './i18n-bind'
 import { type BotsMessages } from './i18n-messages'
+import {
+  KO_CANONICAL_GROUP,
+  KO_CROSS_GATEWAY,
+  KO_GROUP_CHAT,
+  KO_ROSTER_CHROME,
+  KO_TEAMMATE_WAIT
+} from './ko-group-locales'
 import { ROSTER_CHROME } from './roster-chrome-locales'
 import { getPluginCtx } from './shared'
 import { TEAMMATE_WAIT_LOCALES } from './teammate-wait-locales'
@@ -474,41 +481,9 @@ const en: BotsMessages = {
 }
 
 const ko: BotsMessages = {
-  canonical: {
-    ...CANONICAL_GROUP_LOCALES.en,
-    openGroup: '그룹 대화 열기',
-    loadingGroup: '그룹 대화 불러오는 중…',
-    loadingGroups: '게이트웨이 그룹 대화 불러오는 중…',
-    emptyGroups: '게이트웨이 그룹 대화가 없습니다.',
-    driverUnavailable:
-      '그룹 대화 실행기를 사용할 수 없습니다. 이 그룹 대화를 가진 게이트웨이를 업데이트하거나 다시 연결하세요.',
-    invalidLogCursor: '대화방 기록 커서가 올바르지 않습니다',
-    allowOnce: '이번만 허용',
-    deny: '거부',
-    discardUnknown: '결과를 알 수 없는 작업 버리기',
-    discardWarning: '이미 실제 변경이 일어났을 수 있습니다. 버려도 되돌려지지 않습니다.',
-    confirmDiscard: '버리기 확인',
-    unconfirmedSend: '이전 전송이 확인되지 않았습니다. 다른 메시지를 보내기 전에 원래 내용으로 다시 시도하세요.',
-    restoredPendingSend: '확인되지 않은 전송을 복원했습니다. 다른 메시지를 보내기 전에 다시 시도하세요.',
-    groupMessage: '그룹 메시지',
-    attachFiles: '파일 첨부',
-    removeAttachment: '첨부 파일 제거',
-    uploadFailed: '업로드 실패',
-    roomStopped: '그룹 중지됨',
-    roomDisbanded: '그룹 해체됨',
-    authorityLost: '그룹 소유권 변경됨',
-    workLimitReached: '그룹 작업 한도 도달',
-    turnFailed: '턴 실패',
-    turnCancelled: '턴 취소됨',
-    turnDeferred: '턴 보류됨',
-    memberUnavailable: '멤버를 사용할 수 없음',
-    members: '멤버',
-    memberWorking: '작업 중',
-    memberQueued: '대기 중',
-    groupWorking: '그룹이 작업 중입니다…'
-  },
-  crossGateway: CROSS_GATEWAY_GROUP_LOCALES.en,
-  waiting: TEAMMATE_WAIT_LOCALES.en,
+  canonical: KO_CANONICAL_GROUP,
+  crossGateway: KO_CROSS_GATEWAY,
+  waiting: KO_TEAMMATE_WAIT,
   editor: {
     fullConfigHint:
       '전체 설정에는 더 새로운 게이트웨이가 필요합니다(Hermes를 업데이트한 뒤 게이트웨이를 다시 시작하세요).',
@@ -544,11 +519,16 @@ const ko: BotsMessages = {
     shareKeys: '기본 프로필과 키·계정 공유',
     shareKeysOn: target => `${target}의 기본 프로필과 키·계정 공유`,
     shareKeysHint:
-      '구독, OAuth 로그인, API 키를 복사하지 않고 공유하므로 토큰 갱신이 서로를 무효화하지 않습니다. 따로 떨어진 복사본을 쓰려면 선택을 해제하세요.',
+      '로그인은 복사하지 않고 기본 프로필과 공유하므로 토큰 갱신이 서로를 무효화하지 않아요. 자체 로그인을 가진 다른 프로필(복제 대상 봇 또는 새 봇을 만드는 이름 있는 프로필)에서 시작하면 그 로그인의 복사본을 받아요. API 키는 어느 경우나 복사돼요. 독립된 복사본을 쓰려면 선택을 해제해 주세요. 복사할 수 없는 구독 로그인은 기본 프로필에서 읽어 와요.',
     needsModel: '아직 준비된 모델 제공자가 없어 자기소개를 건너뛰었습니다. 고급에서 제공자와 모델을 고르세요.',
     configureModel: '모델 설정',
     createEmpty: '빈 상태로 만들기 (기본 제공 스킬 건너뛰기)',
     nameTakenHint: '이미 쓰는 이름입니다. 기능을 설정하기 전에 다른 이름을 고르세요.',
+    nameReserved: name => `“${name}”은(는) 예약된 이름이에요. 다른 이름을 골라 주세요.`,
+    plugins: '플러그인',
+    pluginsHint: '선택한 플러그인은 만든 직후 생성되는 컴퓨터에 설치돼요.',
+    noPlugins: '여기에서 제공할 수 있는 카탈로그 플러그인이 없어요.',
+    pluginInstallFailed: name => `플러그인 “${name}”을(를) 설치하지 못했어요`,
     nameFirstHint: '먼저 봇 이름을 정하세요. 이 탭을 열면 초안 프로필이 만들어지며, 취소하면 버려집니다.',
     newerDesktop: '스킬을 쓰려면 더 새로운 Hermes Desktop이 필요합니다.',
     newerGateway:
@@ -556,7 +536,7 @@ const ko: BotsMessages = {
     emptySkillsHint: '“빈 상태로 만들기”가 선택되어 있어 기본 제공 스킬을 설치하지 않습니다.',
     defaultToolsHint: '모두 선택하거나 모두 해제하면 기본 도구 모음 동작을 유지합니다.',
     mcpHint:
-      '설정된 서버는 기본 프로필에서 복사하고, 카탈로그 항목은 기본 제공 MCP 메뉴입니다. API 키가 필요한 항목은 먼저 설정을 거칩니다(자격 증명은 키 공유 설정을 따릅니다).',
+      '설정된 서버는 기본 프로필에서 복사돼요. 다른 서버는 연결 메뉴나 `hermes mcp add` 명령으로 추가해 주세요.',
     creating: '만드는 중…',
     createBot: '봇 만들기',
     auto: '자동',
@@ -582,7 +562,7 @@ const ko: BotsMessages = {
     createdOn: (name, target) => `${target}에 봇 “${name}”을(를) 만들었습니다`
   },
   roster: {
-    ...ROSTER_CHROME['en'],
+    ...KO_ROSTER_CHROME,
     search: '봇과 그룹 대화 검색',
     searchPlaceholder: '봇과 그룹 대화 검색…',
     newBotOrGroup: '새 봇 또는 그룹 대화',
@@ -717,7 +697,7 @@ const ko: BotsMessages = {
     generating: '생성 중…'
   },
   group: {
-    ...GROUP_CHAT_LOCALES.en,
+    ...KO_GROUP_CHAT,
     newTitle: '새 그룹 대화',
     manageDesc: '봇은 여러 그룹 대화에 참여할 수 있습니다. 참여 정보는 모든 기기에 동기화됩니다.',
     manageTitle: '그룹 관리',
@@ -755,16 +735,13 @@ const ko: BotsMessages = {
     hideActivity: '대화방 활동 숨기기',
     stop: '중지',
     stopHint: '이번 실행 중지 — 작업 중인 봇을 멈추고 나머지 봇을 대기시킵니다',
-    allHeldStatus: count => `봇 ${count}개가 모두 일시 중지됐습니다`,
     heldMembersStatus: members => `일시 중지됨: ${members}`,
     holdReleaseHint: '중지된 봇을 언급하거나 @all resume을 보내면 다시 시작합니다.',
     needsYourInput: '이 그룹 대화의 봇이 사용자 입력을 기다립니다',
     noMembersToSend: group => `${group}에 메시지를 보낼 봇이 없습니다 — 봇을 추가하거나, 멤버를 불러오는 중이면 대화방을 다시 열어 주세요.`,
     pictureGenerationFailed: '그룹 사진을 생성하지 못했습니다',
     nameTaken: name => `“${name}” 그룹이 이미 있습니다.`,
-    memberCount: count => `봇 ${count}개`,
     you: '나',
-    availableCount: (available, total) => `${total}개 중 ${available}개 사용 가능`,
     settingsHint: group => `그룹 설정 — ${group}의 이름 또는 사진 변경`,
     settingsLabel: group => `${group} 그룹 설정`,
     disbandHint: group => `${group} 그룹 대화 해체`,
@@ -773,9 +750,6 @@ const ko: BotsMessages = {
     disbanding: '해체 중…',
     disbandDone: '해체됨',
     disbanded: group => `“${group}”을(를) 해체했습니다`,
-    disbandDescPrefix: '그룹 ',
-    disbandDescSuffix: count =>
-      `의 봇 ${count}개를 그룹에서 분리하고 공유 대화 기록을 지웁니다. 봇 자체와 봇별 그룹 대화는 유지됩니다.`,
     stopped: group => `${group}을(를) 중지했습니다. 재개할 때까지 남은 차례는 대기합니다`,
     removeAttachment: '첨부 파일 제거',
     threadFallback: '대화 묶음',
@@ -796,7 +770,7 @@ const ko: BotsMessages = {
   },
   tools: {
     filterSkills: '스킬 필터링…',
-    noMcpServers: '설정이나 목록에 MCP 서버가 없습니다.'
+    noMcpServers: '설정된 MCP 서버가 없어요. 연결 메뉴나 `hermes mcp add` 명령으로 추가해 주세요.'
   },
   screen: {
     title: '화면',

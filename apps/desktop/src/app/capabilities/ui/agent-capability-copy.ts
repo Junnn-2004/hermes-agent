@@ -494,7 +494,63 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
   }
 }
 
+const KO_COPY: AgentCapabilityCopy = {
+  showAll: count => `모두 보기 (${count})`,
+  moreTools: count => `+${count}개 더 보기`,
+  less: '접기',
+  notAdded: '이 에이전트에 추가되지 않음',
+  notAddedDesc: '카탈로그에는 있지만 아직 이 에이전트에는 추가되지 않았어요.',
+  tools: {
+    summary: (toolsets, tools) =>
+      `도구 모음 ${toolsets}개 켜짐 · 도구 ${tools}개. 이 에이전트가 사용하지 않을 항목은 꺼 주세요.`,
+    bannerTitle: '카탈로그에 더 많은 도구 모음이 있어요',
+    bannerBody: '검색, 미디어, 데스크톱 제어 등 모두 기본 제공돼요.',
+    onDesc: '도구 모음을 켜거나 끄면 포함된 모든 도구가 함께 전환돼요.',
+    offDesc: (shown, total) =>
+      shown < total
+        ? `${total}개 중 ${shown}개 표시 중이에요. 항목을 켜면 이 에이전트가 해당 도구를 사용할 수 있어요.`
+        : '항목을 켜면 이 에이전트가 해당 도구를 사용할 수 있어요.',
+    otherKeys: '기타'
+  },
+  skills: {
+    summary: count => `이 에이전트에서 스킬 ${count}개가 켜져 있어요. 사용하지 않을 스킬은 꺼 주세요.`,
+    bannerTitle: '이 에이전트에 새 전문 역량을 더해 보세요',
+    bannerBody: count => `바로 쓸 수 있는 스킬 ${count}개를 클릭 한 번으로 추가할 수 있어요.`,
+    browse: '스킬 카탈로그 둘러보기',
+    builtIn: '기본 제공',
+    builtInDesc: (shown, total) =>
+      shown < total
+        ? `모든 에이전트에 기본 포함돼요. ${total}개 중 ${shown}개 표시 중이에요.`
+        : '모든 에이전트에 기본 포함돼요.',
+    added: '카탈로그에서 추가됨',
+    addedDesc: '이 에이전트에만 설치됐어요. 여기서 제거해도 다른 에이전트에는 영향을 주지 않아요.'
+  },
+  connectors: {
+    bannerTitle: '자주 쓰는 앱을 채팅으로 불러오세요',
+    bannerBody: '한 번만 로그인하면 모든 에이전트에서 사용할 수 있어요.',
+    browse: '앱 연결 및 MCP 서버 추가',
+    connected: '연결된 앱',
+    connectedDesc: '한 번 로그인하면 모든 에이전트에서 공유돼요. 이 에이전트가 사용하지 않을 앱은 꺼 주세요.',
+    servers: 'MCP 서버',
+    serversDesc: '이 에이전트에만 설치되며, 별도의 서버 주소와 인수를 사용해요.',
+    addServer: 'MCP 서버 추가'
+  },
+  plugins: {
+    bannerTitle: '플러그인으로 Hermes를 확장해 보세요',
+    bannerBody: count => `Nous와 커뮤니티가 만든 플러그인 ${count}개가 준비돼 있어요.`,
+    browse: '플러그인 카탈로그 둘러보기',
+    onAgent: '이 에이전트에 설치됨',
+    onAgentDesc: '이 에이전트용 플러그인 사본이에요. 여기서 제거해도 다른 에이전트에는 영향을 주지 않아요.',
+    inApp: '앱에서 실행됨',
+    inAppDesc: '데스크톱 플러그인은 모든 에이전트에 함께 적용되므로 여기서는 따로 바꿀 내용이 없어요.'
+  }
+}
+
 export function agentCapabilityCopy(locale: string): AgentCapabilityCopy {
+  if (locale === 'ko') {
+    return KO_COPY
+  }
+
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }
 

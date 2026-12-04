@@ -1244,3 +1244,247 @@ export const ar: ConnectionsCopy = {
   }
 }
 
+
+export const ko: ConnectionsCopy = {
+  badges: { destructive: '파괴적', off: '꺼짐', read: '읽기', write: '쓰기' },
+  bulk: {
+    discard: '변경 취소',
+    save: '저장',
+    someOn: '일부 켜짐',
+    turnAllOff: '모두 끄기',
+    turnAllOn: '모두 켜기'
+  },
+  card: {
+    add: '추가',
+    connect: '연결',
+    connected: '연결됨',
+    disconnect: '연결 해제',
+    manage: '관리',
+    menu: '추가 옵션',
+    notConnected: '연결되지 않음',
+    reconnect: '다시 연결',
+    refreshTools: '도구 목록 새로고침',
+    remove: '제거',
+    rename: '이름 변경',
+    toolsOff: count => `도구 ${count}개 꺼짐`,
+    toolsOn: count => `도구 ${count}개 켜짐`,
+    toolsSomeOn: (on, total) => `도구 ${total}개 중 ${on}개 켜짐`,
+    waiting: '로그인 대기 중'
+  },
+  categories: {
+    'customers-growth': {
+      name: '고객 및 성장',
+      subtitle: '마케팅, 영업 및 고객 지원.'
+    },
+    'data-analytics': {
+      name: '데이터 및 분석',
+      subtitle: '제품과 데이터를 깊이 이해해요.'
+    },
+    'design-content': {
+      name: '디자인 및 콘텐츠',
+      subtitle: '제작, 디자인 및 게시.'
+    },
+    engineering: {
+      name: '엔지니어링',
+      subtitle: '빌드, 호스팅 및 모니터링.'
+    },
+    money: {
+      name: '금융 및 결제',
+      subtitle: '결제, 뱅킹 및 투자.'
+    },
+    reference: {
+      name: '레퍼런스',
+      subtitle: '채팅을 떠나지 않고 바로 찾아봐요.'
+    },
+    'travel-fitness': {
+      name: '여행 및 피트니스',
+      subtitle: '여행을 계획하고 운동을 기록해요.'
+    },
+    'work-productivity': {
+      name: '업무 및 생산성',
+      subtitle: '문서, 프로젝트, 회의 등 팀이 매일 쓰는 앱이에요.'
+    }
+  },
+  disconnect: {
+    body: name => `모든 에이전트에서 ${name} 접근 권한이 해제돼요. 언제든 다시 연결할 수 있어요.`,
+    cancel: '취소',
+    confirm: '연결 해제',
+    title: name => `${name} 연결을 해제할까요?`
+  },
+  errors: {
+    connectBody: '로그인을 완료했는지 확인한 뒤 다시 시도해 주세요.',
+    connectTitle: name => `${name}에 연결할 수 없어요`,
+    dismiss: '닫기',
+    loadBody: '앱 상태를 확인하지 못했어요. 이전에 불러온 항목은 그대로 표시돼요.',
+    loadTitle: '연결 목록을 불러올 수 없어요',
+    tryAgain: '다시 시도'
+  },
+  facetTooltips: {
+    destructive: '파괴적: 데이터를 삭제하거나 작업을 되돌릴 수 있어요.',
+    read: '읽기: 데이터를 조회만 할 수 있고 변경할 수는 없어요.',
+    write: '쓰기: 데이터를 생성하고 변경할 수 있어요.'
+  },
+  filters: {
+    activeFilters: count => `필터 ${count}개`,
+    addMcpServer: 'MCP 서버 추가',
+    all: '전체',
+    allCategories: '모든 카테고리',
+    apply: '결과 보기',
+    backToConnections: '연결',
+    button: '필터',
+    categories: '카테고리',
+    categoryChipLabel: '카테고리',
+    chooseOne: '하나 선택',
+    clear: '모두 지우기',
+    close: '닫기',
+    findCategory: '카테고리 찾기',
+    noResultsBody: '이 필터에 맞는 항목이 없어요. 필터를 초기화하면 모든 앱을 볼 수 있어요.',
+    noResultsQuery: query => `“${query}”와(과) 일치하는 항목이 없어요. 다른 검색어를 입력하거나 필터를 초기화해 보세요.`,
+    noResultsTitle: '일치하는 연결이 없어요',
+    resultCount: count => `연결 ${count}개`,
+    searchCategory: name => `${name} 검색`,
+    selectedCount: count => `${count}개 선택됨`,
+    showConnections: count => `연결 ${count}개 보기`,
+    status: '상태',
+    statusAny: '전체',
+    statusChipLabel: '상태',
+    statusConnected: '연결됨',
+    statusNotConnected: '연결되지 않음',
+    title: '필터'
+  },
+  page: {
+    appsTab: '앱',
+    subtitle: '이미 사용 중인 앱을 연결해요. 연결은 계정에 연동되며, 각 연결을 어떤 에이전트가 쓸지는 에이전트 설정에서 선택할 수 있어요.',
+    title: '연결'
+  },
+  removeAccount: {
+    body: name => `${name} 계정이 이 연결에서 제거돼요. 다른 계정으로 앱 연결은 계속 유지돼요.`,
+    cancel: '취소',
+    confirm: '제거',
+    title: '이 계정을 제거할까요?'
+  },
+  search: { clear: '검색어 지우기', placeholder: '앱 및 키워드 검색' },
+  sections: {
+    connected: '연결됨',
+    other: '기타 앱',
+    seeAll: count => `모두 보기 (${count})`,
+    suggested: '추천 앱'
+  },
+  sheet: {
+    account: '계정',
+    accounts: '계정',
+    addAnAccount: '+ 계정 추가',
+    addAnotherAccount: '+ 다른 계정 추가',
+    availableLocalSubtitle: '끄면 이 에이전트에서 이 서버의 도구가 보이지 않아요. 설치와 설정은 그대로 유지돼요.',
+    availableLocalTitle: '이 에이전트에서 사용 가능',
+    availableSubtitle: '끄면 이 계정에 로그인된 에이전트에서 이 앱의 도구가 보이지 않아요. 계정 연결은 그대로 유지돼요.',
+    availableToAgents: '에이전트에서 사용 가능',
+    cancelConnection: '연결 취소',
+    changeAfterConnect: '연결한 뒤에 변경할 수 있어요.',
+    close: '닫기',
+    connected: '연결됨',
+    connectedOn: date => `${date}에 연결됨`,
+    disconnectFailed: app => `${app} 연결을 해제할 수 없어요. 연결을 확인한 뒤 `,
+    facetDescriptions: {
+      destructive: '영구 삭제',
+      read: '조회 전용',
+      write: '생성 및 편집'
+    },
+    finishSignIn: '로그인 완료',
+    finishSignInBody: app => `브라우저의 ${app} 페이지에서 접근을 승인한 뒤 여기로 돌아와 주세요.`,
+    notConnected: '연결되지 않음',
+    permissionsTooltip: app =>
+      `${app}에서 각 도구가 읽기, 쓰기, 파괴적 중 어떤 권한인지 결정해요. 켤 도구는 직접 선택할 수 있어요.`,
+    previewAll: count => `모두 미리보기 (${count})`,
+    removeAccountBody: app => `에이전트가 더 이상 이 ${app} 계정을 사용할 수 없어요. 다른 계정은 계속 연결된 상태로 유지돼요.`,
+    removeAccountTitle: alias => `“${alias}” 계정을 제거할까요?`,
+    removeFailed: alias => `“${alias}” 계정을 제거할 수 없어요. 연결을 확인한 뒤 `,
+    removedSuccess: alias => `“${alias}” 계정을 제거했어요`,
+    renamePlaceholder: '계정 이름',
+    reopenSignIn: '로그인 페이지 다시 열기',
+    reviewAll: count => `모두 검토 (${count})`,
+    reviewTools: '모든 도구 검토',
+    signInBody: app => `브라우저에서 ${app} 페이지를 열어요. Hermes는 비밀번호를 절대 볼 수 없어요.`,
+    signInWith: app => `${app}(으)로 로그인`,
+    startsOff: '기본 꺼짐',
+    startsOn: '기본 켜짐',
+    toolPermissions: '도구 권한',
+    tools: '도구',
+    toolsCount: count => `도구 ${count}개`,
+    waiting: '로그인 대기 중',
+    waitingFor: app => `${app} 응답 대기 중…`
+  },
+  subgroups: {
+    'ai-media-presentations': 'AI, 미디어 및 프레젠테이션',
+    'automation-ai-apis': '자동화, AI 및 API',
+    'bi-search-warehouses': 'BI, 검색 및 데이터 웨어하우스',
+    'code-review-ci': '코드 리뷰 및 CI',
+    communication: '커뮤니케이션',
+    'customer-support': '고객 지원',
+    'design-whiteboards': '디자인 및 화이트보드',
+    'docs-files': '문서 및 파일',
+    'docs-knowledge': '문서 및 지식',
+    'hiring-people': '채용 및 인사',
+    'hosting-databases': '호스팅 및 데이터베이스',
+    'marketing-seo': '마케팅 및 SEO',
+    'meetings-scheduling': '회의 및 일정',
+    'monitoring-incidents': '모니터링 및 장애 대응',
+    'outdoors-fitness': '아웃도어 및 피트니스',
+    'payments-commerce': '결제 및 커머스',
+    'product-analytics': '제품 분석',
+    'projects-tasks': '프로젝트 및 작업',
+    'sales-crm': '영업 및 CRM',
+    'spend-investing-crypto': '지출, 투자 및 암호화폐',
+    travel: '여행',
+    'websites-assets': '웹사이트 및 에셋'
+  },
+  toast: {
+    connected: name => `${name} 연결이 완료됐어요.`,
+    disconnected: name => `${name} 연결이 해제됐어요.`,
+    removed: name => `${name}을(를) 제거했어요.`,
+    renamed: name => `이름을 ${name}(으)로 변경했어요.`
+  },
+  toolFilters: {
+    all: '전체',
+    apply: '결과 보기',
+    areas: '영역',
+    behavior: '동작',
+    clear: '모두 지우기',
+    close: '닫기',
+    status: '상태',
+    title: '도구 필터',
+    uncategorised: '분류 없음'
+  },
+  tools: {
+    allAreas: '모든 영역',
+    areaChipLabel: '영역',
+    back: '연결로 돌아가기',
+    emptyBody: '이 앱에서 공유한 도구가 없어요.',
+    emptyTitle: '아직 도구가 없어요',
+    errorBody: '도구 목록을 읽지 못했어요. 다시 시도해 주세요.',
+    errorTitle: '도구를 불러올 수 없어요',
+    filter: '필터',
+    findArea: '영역 찾기',
+    loading: '도구 불러오는 중',
+    lockedByOrg: '조직에서 비활성화함',
+    noResultsBody: '이 검색어나 필터에 맞는 도구가 없어요.',
+    noResultsTitle: '일치하는 도구가 없어요',
+    off: '꺼짐',
+    on: '켜짐',
+    pageSummary: (on, total, app) =>
+      `도구 ${total}개 중 ${on}개가 켜져 있어요. 변경 사항은 함께 저장되며 ${app}을(를) 사용하는 모든 에이전트에 적용돼요.`,
+    pageTitle: app => `${app} 도구`,
+    permissionChipLabel: '권한',
+    searchAppTools: app => `${app} 도구 검색`,
+    searchPlaceholder: '도구 검색',
+    showTools: count => `도구 ${count}개 보기`,
+    subtitle: name => `${name}이(가) 수행할 수 있는 작업을 선택하세요.`,
+    summary: (on, total) => `${total}개 중 ${on}개 켜짐`,
+    title: '모든 도구',
+    toolNamePrefix: '도구 이름:',
+    unsavedChanges: count => `저장되지 않은 변경 ${count}건`,
+    whatItDoes: '수행하는 작업',
+    whatItDoesHint: '하나 이상 선택하세요. 전체를 선택하면 다른 선택이 해제돼요.'
+  }
+}
+

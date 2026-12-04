@@ -55,9 +55,16 @@ export interface CapabilitiesPageCopy {
   afterAgentSettings?: string
 }
 
+const KO_DESCRIPTION: readonly [what: string, before: string, after: string] = [
+  'Hermes가 사용할 수 있는 모든 항목이에요. 설치된 항목, 허용된 항목, 로그인된 항목을 한눈에 볼 수 있어요.',
+  ' 특정 에이전트에서 항목을 켜거나 끄려면 ',
+  '을 열어 주세요.'
+]
+
 export function useCapabilitiesPageCopy(managedHere = false): CapabilitiesPageCopy {
   const { locale } = useI18n()
-  const [what, before, after] = DESCRIPTION[isBundledLocale(locale) ? locale : 'en']
+  const [what, before, after] =
+    locale === 'ko' ? KO_DESCRIPTION : DESCRIPTION[isBundledLocale(locale) ? locale : 'en']
 
   return managedHere ? { what } : { what, beforeAgentSettings: before, afterAgentSettings: after }
 }

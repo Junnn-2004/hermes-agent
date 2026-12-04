@@ -544,9 +544,67 @@ const ar: DiscoveryCopy = {
   formerlyLine: classic => `سابقًا ${classic}`
 }
 
+const KO_COPY: DiscoveryCopy = {
+  classicNames: {
+    sessions: '세션',
+    profiles: '프로필',
+    artifacts: '아티팩트',
+    cron: '크론 작업',
+    gateways: '게이트웨이'
+  },
+  tray: {
+    title: '알림',
+    heading: '알림 및 업데이트',
+    unseen: '새 알림 있음',
+    empty: '지금은 새로운 소식이 없어요.',
+    newBadge: '신규',
+    markAllRead: '모두 읽음으로 표시',
+    dismiss: '닫기',
+    footnote: '업데이트는 직접 지우기 전까지 여기에 남아 있어요.',
+    openIntroduction: '소개 열기'
+  },
+  renameItem: {
+    title: 'Hermes가 새롭게 바뀌었어요',
+    description: '새로워진 이름과 작업 위치를 확인해 보세요',
+    action: '열기'
+  },
+  updateItem: { title: '업데이트 가능', description: '준비되었을 때 설치해 보세요', action: '업데이트' },
+  routineResult: { description: (agent, when) => `${agent} · ${when} 완료`, action: '열기' },
+  newVersion: {
+    eyebrow: '업데이트 준비됨',
+    title: '새 버전의 Hermes가 준비되었어요',
+    description: '새 채팅을 시작하면 자동으로 불러와요. 진행 중인 작업은 사라지지 않아요.',
+    notice: '새 버전의 Hermes가 준비되었어요. 새 채팅을 시작하면 불러와요.',
+    refresh: '지금 새로고침',
+    later: '나중에'
+  },
+  renameSplash: {
+    eyebrow: '다시 오신 걸 환영해요 / 바뀐 점',
+    title: 'Hermes가 새롭게 바뀌었어요',
+    subtitle: '이름은 새로워졌지만 개념은 그대로예요. 항목을 선택해 새 위치를 확인해 보세요.',
+    listLabel: '이름이 바뀐 항목',
+    renamed: (classic, current) => `${classic}, 이제 ${current}`,
+    lines: {
+      chats: '각 채팅은 실행한 에이전트 아래에 정리돼요',
+      agents: '설정과 메모리를 갖춘 나만의 전문가들이에요',
+      library: '에이전트가 만든 모든 결과물이에요',
+      routines: '일정에 따라 자동으로 실행되는 작업이에요',
+      machines: '에이전트가 실행되는 곳이에요'
+    },
+    atLeast: count => `${count}+`,
+    footnote: '탐색 항목을 클릭하거나 Esc 키를 눌러 닫을 수 있어요. 알림에서 언제든 다시 열 수 있어요.',
+    done: '작업 시작하기'
+  },
+  formerlyLine: classic => `이전: ${classic}`
+}
+
 const COPY: Record<BundledLocale, DiscoveryCopy> = { en, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function discoveryCopy(locale: string): DiscoveryCopy {
+  if (locale === 'ko') {
+    return KO_COPY
+  }
+
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }
 

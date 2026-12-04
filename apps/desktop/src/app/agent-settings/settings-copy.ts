@@ -553,8 +553,72 @@ const general = {
   }
 } satisfies Record<BundledLocale, GeneralCopy>
 
+const KO_COPY: EditorCopy = {
+  general: '일반',
+  access: '접근',
+  runtime: '런타임',
+  limits: '런타임 및 한도',
+  browser: '브라우저 및 로그인',
+  providers: '제공업체 및 키',
+  safety: '안전 및 승인',
+  invalid: '이 설정은 이 에이전트에 속하지 않아요. 아래에서 섹션을 선택해 주세요.',
+  soulDescription: '일반 텍스트 또는 Markdown으로 작성해요. 변경 사항은 새 채팅부터 적용돼요.',
+  characters: '글자 수',
+  voiceGroups: { conversation: '대화', listening: '듣기', speaking: '말하기' },
+  voiceAdvancedDescription: '녹음, 음성 인식 및 제공업체 옵션',
+  voiceModeDescription:
+    'Chained: 음성을 텍스트로 변환해 에이전트가 처리한 뒤 다시 음성으로 읽어요. GPT-Live: 실시간 음성 모델이 실제 작업을 에이전트에게 넘겨요.',
+  descriptions: {
+    general: '이 에이전트의 이름, 색상, 실행 위치를 설정해요.',
+    instructions: '이 에이전트의 시스템 프롬프트와 페르소나예요. 모든 새 채팅이 여기에서 시작돼요.',
+    model: '이 에이전트가 사용할 모델과 모델 오류 시 대체 동작을 정해요.',
+    chat: '이 에이전트가 응답하는 방식과 보낸 내용을 처리하는 방법을 정해요.',
+    memory: '채팅 사이에 기억할 내용과 긴 대화를 처리하는 방식을 정해요.',
+    voice: '이 에이전트가 음성을 듣고 답하는 방식을 정해요.',
+    tools: '이 에이전트가 사용하지 않았으면 하는 도구를 꺼요.',
+    skills: '이 에이전트가 사용할 수 있는 스킬을 선택해요.',
+    plugins: '이 에이전트에 설치된 플러그인이에요.',
+    messaging: 'Hermes 밖에서 이 에이전트와 대화할 수 있는 채널이에요.',
+    schedules: '이 에이전트가 일정에 따라 실행하는 작업과 결과를 보낼 위치예요.',
+    safety: '이 에이전트가 먼저 확인을 요청할 조건과 보고 접근할 수 있는 범위예요.',
+    browser: '이 에이전트가 사용할 수 있는 저장된 로그인과 브라우저 동작 방식이에요.',
+    providers: '이 에이전트가 모델에 연결할 때 사용하는 계정과 키예요.',
+    workspace: '이 에이전트가 작업하는 위치와 코드를 실행하는 방식이에요.',
+    limits: '이 에이전트의 명령이 실행되는 위치와 한 번의 실행 한도예요.'
+  }
+}
+
+const KO_DUPLICATE = '복제'
+
+const KO_GENERAL: GeneralCopy = {
+  identity: '기본 정보',
+  nameDescription: '에이전트 목록과 채팅 상단에 표시돼요.',
+  profile: '파일',
+  folder: '에이전트 폴더',
+  folderDescription: '이 에이전트의 설정, SOUL.md, 메모리가 저장된 위치예요.',
+  manage: '관리',
+  duplicateDescription: '이 에이전트를 복제해 새 에이전트를 시작해요.',
+  deleteTitle: '에이전트 삭제',
+  deleteDescription: '이 에이전트와 설정을 영구적으로 삭제해요.',
+  color: '색상',
+  colorDescription: '목록에서 이 에이전트를 구분하는 색상이에요.',
+  colorSwatch: '색상',
+  envKeys: '환경 변수 키',
+  envKeysDescription: '이 에이전트의 .env 파일에 들어 있는 변수와 API 키예요.',
+  editKeys: '키 편집',
+  defaultAgent: '기본 에이전트',
+  defaultAgentDescription: '에이전트를 지정하지 않고 새 채팅을 시작할 때 사용해요.',
+  isDefaultAgentDescription:
+    '에이전트를 지정하지 않고 새 채팅을 시작할 때 사용해요. 변경하려면 다른 에이전트를 기본으로 설정하세요.'
+}
+
 export function useAgentSettingsEditorCopy() {
   const { locale } = useI18n()
+
+  if (locale === 'ko') {
+    return { ...KO_COPY, duplicate: KO_DUPLICATE, generalPage: KO_GENERAL }
+  }
+
   const bundled = isBundledLocale(locale) ? locale : 'en'
 
   return { ...copy[bundled], duplicate: duplicate[bundled], generalPage: general[bundled] }

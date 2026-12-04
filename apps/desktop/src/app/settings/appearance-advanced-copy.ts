@@ -214,7 +214,30 @@ const COPY: Record<BundledLocale, AppearanceAdvancedCopy> = {
   }
 }
 
+const KO_COPY: AppearanceAdvancedCopy = {
+  groups: { text: '텍스트', chat: '채팅', layout: '레이아웃', device: '이 기기' },
+  interfaceScale: ['인터페이스 배율', '메뉴와 컨트롤 크기를 조절해요. Ctrl/Cmd + 및 − 단축키도 사용할 수 있어요.'],
+  chatFont: ['채팅 글꼴', 'OpenDyslexic 같은 읽기 편한 글꼴로 바꿀 수 있어요.'],
+  textDirection: ['텍스트 방향', '자동으로 두면 각 문단의 첫 글자를 따라가요. 코드는 항상 왼쪽에서 오른쪽으로 표시돼요.'],
+  toolCalls: ['도구 호출', '간단 보기는 원시 데이터를 숨기고, 기술 보기는 전체 입력과 출력을 보여줘요.'],
+  hideCodeDiffs: ['코드 변경 내용 숨기기', '파일 편집을 추가·삭제된 줄 수 한 줄 요약으로 표시해요.'],
+  linkPreviews: ['링크 미리보기', 'YouTube나 X 같은 사이트의 미리보기 카드를 표시해요.'],
+  reactions: ['메시지 반응', '메시지에 양방향으로 이모지 반응을 남길 수 있어요.'],
+  vibeHearts: ['하트 효과', '고맙다고 말할 때 하트가 떠올라요.'],
+  bubble: ['메시지 말풍선 투명도', '0%는 불투명하고, 100%는 테두리만 남아요.'],
+  collapseThinking: ['생각 과정 접기', '직접 열기 전까지 Hermes의 추론 과정을 접어 둬요.'],
+  density: ['간격', '목록과 사이드바의 행 간격을 조절해요.'],
+  readingWidth: ['읽기 너비', '큰 모니터에서 채팅 메시지와 입력창이 넓어지는 폭을 정해요.'],
+  timeline: ['대화 타임라인', '대화 오른쪽 가장자리에 탐색 막대를 표시해요.'],
+  pricing: ['모델 가격', '모델 선택창에 100만 토큰당 가격을 표시해요.'],
+  welcome: ['환영 화면', '빈 채팅에 로고와 안내 문구를 표시해요.']
+}
+
 export function appearanceAdvancedCopy(locale: string): AppearanceAdvancedCopy {
+  if (locale === 'ko') {
+    return KO_COPY
+  }
+
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }
 
@@ -230,6 +253,16 @@ const READING_WIDTH_LABELS: Record<BundledLocale, { comfortable: string; wide: s
   ar: { comfortable: 'مريح', wide: 'واسع', full: 'كامل' }
 }
 
+const KO_READING_WIDTH_LABELS: { comfortable: string; wide: string; full: string } = {
+  comfortable: '보통',
+  wide: '넓게',
+  full: '전체 너비'
+}
+
 export function readingWidthLabels(locale: string): { comfortable: string; wide: string; full: string } {
+  if (locale === 'ko') {
+    return KO_READING_WIDTH_LABELS
+  }
+
   return READING_WIDTH_LABELS[isBundledLocale(locale) ? locale : 'en']
 }

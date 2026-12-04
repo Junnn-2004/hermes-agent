@@ -14,11 +14,13 @@ const copy = {
   ar: ['ثبّت محادثاتك المفضلة.', 'أسقط محادثة هنا لتثبيتها.']
 } satisfies Record<BundledLocale, [string, string]>
 
+const KO_COPY: [string, string] = ['자주 쓰는 채팅을 고정해 보세요.', '여기에 채팅을 끌어다 놓으면 고정돼요.']
+
 /** What an empty Pinned shows while a session drag is in flight (HADESK-132): the section stands
  *  down at rest, so this hint comes out with its drop target and goes away with it. */
 export function PortalPinnedEmpty() {
   const { locale } = useI18n()
-  const [title, hint] = copy[isBundledLocale(locale) ? locale : 'en']
+  const [title, hint] = locale === 'ko' ? KO_COPY : copy[isBundledLocale(locale) ? locale : 'en']
 
   return (
     <div className="portal-pinned-empty" data-slot="pinned-empty">

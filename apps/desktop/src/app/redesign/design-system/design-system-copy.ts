@@ -464,9 +464,61 @@ const ar: DesignSystemCopy = {
   stillToUnifyIntro: 'حيث ما زال التنفيذ يختلف عن اللغة، وفق DESIGN.md الذي يحتفظ بالقائمة.'
 }
 
+const KO_COPY: DesignSystemCopy = {
+  title: '디자인 시스템',
+  description:
+    '리디자인을 구성하는 토큰과 기본 컴포넌트를 실제 배포 코드에서 직접 불러와 보여줘요. Figma가 방향을 제시하고, 이 페이지와 토큰, DESIGN.md가 기준 역할을 해요.',
+  contents: '목차',
+  preview: '미리보기',
+  previewNote: '선택하면 화면 모양 설정이 바로 바뀌어요.',
+  mode: '모드',
+  light: '라이트',
+  dark: '다크',
+  accent: '강조 색',
+  tokens: '토큰',
+  tokensIntro:
+    'src/app/redesign/tokens의 모든 토큰을 CSS에서 읽어 왔어요. 값은 현재 테마 기준으로 계산되며, 이름을 선택하면 복사할 수 있어요.',
+  tokenCount: count => `토큰 ${count}개`,
+  families: {
+    raw: '원시 값',
+    color: '색상',
+    type: '타이포그래피',
+    space: '간격 및 레이아웃',
+    shape: '형태',
+    motion: '모션',
+    layers: '레이어',
+    bridge: '브리지',
+    sidebar: '채팅 사이드바',
+    tailwind: '유틸리티'
+  },
+  copyName: name => `${name} 복사`,
+  components: '컴포넌트',
+  componentsIntro: 'src/components/ui의 기본 컴포넌트와 페이지 프레임을 각 변형과 상태별로 실시간 렌더링해 보여줘요.',
+  groups: {
+    actions: '동작',
+    inputs: '입력',
+    overlays: '오버레이',
+    feedback: '피드백',
+    layout: '레이아웃',
+    text: '텍스트',
+    icons: '아이콘'
+  },
+  notShown: '표시되지 않는 항목',
+  notShownIntro: '이 페이지에서 렌더링하지 않는 src/components/ui 파일과 그 이유예요.',
+  contentSystem: '콘텐츠 시스템',
+  contentSystemIntro:
+    '섹션, 행, 알림, 사용량 행이 하나의 텍스트 정렬선, 하나의 서체, 두 가지 크기를 어떻게 공유하는지 보여줘요.',
+  stillToUnify: '통일 예정 항목',
+  stillToUnifyIntro: '구현이 디자인 언어와 아직 다른 부분이에요. 목록은 DESIGN.md에서 관리해요.'
+}
+
 const COPY: Record<BundledLocale, DesignSystemCopy> = { en, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function designSystemCopy(locale: string): DesignSystemCopy {
+  if (locale === 'ko') {
+    return KO_COPY
+  }
+
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }
 

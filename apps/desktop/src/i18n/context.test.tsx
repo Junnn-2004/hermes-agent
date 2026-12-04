@@ -434,9 +434,10 @@ describe('I18nProvider', () => {
     vi.useRealTimers()
   })
 
-  it('keeps Korean working through the app-locale registry without breaking redesign copy lookups', () => {
+  it('keeps Korean working through the app-locale registry with localized redesign copy lookups', () => {
     expect(isBundledLocale('ko')).toBe(false)
-    expect(redesignNavigationCopy('ko').accountPlan).toBe('Account & Plan')
+    expect(redesignNavigationCopy('ko').accountPlan).toBe('계정 및 요금제')
     expect(resolveTranslations('ko', 'redesign').common.save).toBe('저장')
+    expect(resolveTranslations('ko', 'redesign').sidebar.nav.cron).toBe('루틴')
   })
 })

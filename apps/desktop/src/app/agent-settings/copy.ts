@@ -292,8 +292,45 @@ const copy = {
   }
 } satisfies Record<BundledLocale, Record<string, string>>
 
+const KO_COPY: typeof copy.en = {
+  back: '채팅으로 돌아가기',
+  overview: '개요',
+  history: '기록',
+  openChat: '채팅 열기',
+  behavior: '동작',
+  instructions: '지침',
+  channels: '채널',
+  viewHistory: '기록에서 모두 보기',
+  capabilities: '기능',
+  tools: '도구',
+  skills: '스킬',
+  connectors: '커넥터 및 MCP',
+  memory: '메모리',
+  provider: '제공업체',
+  connections: '연결',
+  voice: '음성',
+  model: '모델',
+  primary: '기본',
+  fallbacks: '대체 모델',
+  approvals: '접근',
+  approvalMode: '승인 모드',
+  recent: '최근 활동',
+  noSessions: '최근 채팅이 없어요',
+  openAgent: '에이전트 열기',
+  openAgentDescription: '이 에이전트를 열어 개요를 확인하고 설정을 변경해요.',
+  unavailable: '사용할 수 없음',
+  retry: '다시 시도',
+  configured: '구성됨',
+  connected: '연결됨',
+  disconnected: '연결 끊김'
+}
+
 export function useAgentSettingsCopy() {
   const { locale } = useI18n()
+
+  if (locale === 'ko') {
+    return KO_COPY
+  }
 
   return isBundledLocale(locale) ? copy[locale] : copy.en
 }

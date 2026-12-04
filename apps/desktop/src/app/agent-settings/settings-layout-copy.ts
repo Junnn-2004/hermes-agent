@@ -365,8 +365,50 @@ const COPY: Record<BundledLocale, AgentSettingsLayoutCopy> = {
   }
 }
 
+const KO_COPY: AgentSettingsLayoutCopy = {
+  groups: {
+    responses: '응답',
+    memory: '메모리',
+    longChats: '긴 채팅',
+    project: '프로젝트',
+    execution: '실행'
+  },
+  summaries: {
+    model: '컨텍스트 창, 서브에이전트 및 다중 모델 구성',
+    chat: '첨부 파일 및 시간대',
+    memory: '용량 한도 및 압축 조정',
+    workspace: '저장소 탐색, 셸 환경 및 파일 한도',
+    limits: '재시도, 시간 초과 및 출력 한도',
+    safety: '시간 초과, 허용 목록 및 복구',
+    browser: '브라우저 프로필 및 사설 네트워크 접근',
+    providers: '사용자 지정 엔드포인트 및 환경 변수',
+    tools: '일부 도구 모음이 호출하는 서비스의 API 키 및 엔드포인트'
+  },
+  rows: {
+    'display.personality': ['성격', '새 채팅의 기본 말투예요. 어떤 채팅에서든 톤을 바꿀 수 있어요.'],
+    'display.show_reasoning': ['추론 과정 표시', '모델이 사고 과정을 공유할 때 표시되는 방식이에요.'],
+    'memory.memory_enabled': ['영구 메모리', '이후 채팅에 도움이 되는 장기 기억을 저장해요.'],
+    'memory.user_profile_enabled': ['사용자 프로필', '선호 사항을 간결한 프로필로 유지해요.'],
+    'memory.provider': ['메모리 제공업체', '기억이 저장되는 위치예요.'],
+    'compression.enabled': ['자동 압축', '채팅이 길어지면 이전 맥락을 요약해요.'],
+    'stt.enabled': ['음성 인식', '음성 메시지를 텍스트로 변환해요.'],
+    'stt.provider': ['음성 인식 제공업체', '말한 내용을 텍스트로 받아 적어요.'],
+    'voice.auto_tts': ['응답 소리 내어 읽기', '이 에이전트의 답변을 자동으로 읽어 줘요.'],
+    'tts.provider': ['텍스트 음성 변환 제공업체', '답변을 음성으로 변환해요.'],
+    'terminal.cwd': ['작업 디렉터리', '이 에이전트의 도구와 터미널 작업에 쓰이는 기본 폴더예요.'],
+    'code_execution.mode': ['코드 실행 모드', '코드가 현재 프로젝트 안에 얼마나 엄격히 머무를지 정해요.'],
+    'terminal.backend': ['실행 백엔드', '터미널 명령이 실행되는 위치예요.'],
+    'agent.max_turns': ['최대 에이전트 단계', '실행이 멈추기 전까지 허용되는 최대 도구 호출 횟수예요.'],
+    vault: ['비밀번호 및 로그인', '브라우저 에이전트가 사용할 수 있는 자격 증명이에요.']
+  }
+}
+
 export function useAgentSettingsLayoutCopy(): AgentSettingsLayoutCopy {
   const { locale } = useI18n()
+
+  if (locale === 'ko') {
+    return KO_COPY
+  }
 
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }

@@ -49,8 +49,18 @@ const copy = {
   }
 } satisfies Record<BundledLocale, { newSessionIn: string; blank: string; blankHint: string }>
 
+const KO_COPY: typeof copy.en = {
+  newSessionIn: '새 채팅 시작 위치',
+  blank: '빈 채팅 시작',
+  blankHint: '이 머신의 기본 에이전트를 사용해요.'
+}
+
 export function useNewSessionCopy() {
   const { locale } = useI18n()
+
+  if (locale === 'ko') {
+    return KO_COPY
+  }
 
   return isBundledLocale(locale) ? copy[locale] : copy.en
 }

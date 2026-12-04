@@ -1466,9 +1466,158 @@ const ar: RoutinesCopy = {
   openRoutines: 'فتح المهام الروتينية'
 }
 
+const KO_COPY: RoutinesCopy = {
+  groups: { attention: '확인 필요', scheduled: '예약됨', paused: '일시 중지됨', finished: '완료됨' },
+  search: '루틴 검색',
+  status: {
+    failed: '실패',
+    delivery: '전송 안 됨',
+    overdue: '지연됨',
+    running: '실행 중',
+    on: '켜짐',
+    paused: '일시 중지됨',
+    finished: '완료됨'
+  },
+  notRunYet: '아직 실행되지 않음',
+  runningNow: '지금 실행 중',
+  noMatchesDescription: '검색 조건과 일치하는 루틴이 없어요.',
+  emptyDescription: '원하는 시간에 에이전트가 알아서 작업을 처리하고 결과를 보내 드려요.',
+  banner: {
+    failed: {
+      today: () => '오늘 실행이 실패했어요',
+      yesterday: () => '어제 실행이 실패했어요',
+      date: date => `${date} 실행이 실패했어요`,
+      last: '마지막 실행이 실패했어요'
+    },
+    notDelivered: {
+      today: () => '오늘 실행 결과가 전송되지 않았어요',
+      yesterday: () => '어제 실행 결과가 전송되지 않았어요',
+      date: date => `${date} 실행 결과가 전송되지 않았어요`,
+      last: '마지막 실행 결과가 전송되지 않았어요'
+    },
+    failedStreak: runs => `최근 ${runs}회 실행이 연속으로 실패했어요`,
+    overdue: '예정된 시간 이후로 실행되지 않았어요',
+    overdueHint: '이 머신에서 Hermes가 실행 중이 아닐 수 있어요.',
+    retryAt: when => `다시 시도할 예정이에요 (${when}).`,
+    agentNotRunning: agent => `현재 이 머신에서 ${agent} 에이전트가 실행 중이 아니에요.`,
+    details: '자세히'
+  },
+  actions: {
+    runNow: '지금 실행',
+    retry: '다시 시도',
+    change: '변경',
+    view: '보기',
+    delete: '삭제',
+    runRoutine: '루틴 실행',
+    runNowHint: '지금 한 번 실행해요. 기존 일정은 그대로 유지돼요.',
+    viewError: '오류 보기',
+    undo: '실행 취소'
+  },
+  sendResultsTo: '결과 받을 곳',
+  keptInRuns: '실행 기록에만 보관',
+  scriptRoutine: '에이전트 없이 스크립트만 단독으로 실행해요.',
+  advanced: '고급',
+  model: '모델',
+  modelDefault: '기본 모델',
+  runLimit: '실행 횟수 제한',
+  runLimitHint:
+    '루틴 전체 기간 동안 총 실행 횟수가 이 값에 도달하면 영구히 중지해요. 단일 실행 내 재시도 횟수는 포함되지 않아요.',
+  stopAfter: '총',
+  runsUnit: '회 실행 후 중지',
+  rememberLastRun: '이전 실행 기억하기',
+  rememberHint: '매 실행마다 이전 실행 보고 내용을 참고해 이어서 작업해요.',
+  routineId: '루틴 ID',
+  runs: '실행 기록',
+  noRuns: '아직 실행 기록이 없어요',
+  startingRun: '실행을 시작하는 중…',
+  runChips: { running: '실행 중', failed: '실패', delivery: '전송 안 됨', stopped: '중지됨', succeeded: '성공', missed: '놓침' },
+  deleteRoutine: '루틴 삭제',
+  agent: '에이전트',
+  name: '이름',
+  namePlaceholder: '아침 브리핑',
+  instruction: '지시사항',
+  instructionPlaceholder: '에이전트가 매번 무엇을 해야 할까요? 예: 읽지 않은 이메일을 요약하고 급한 항목을 정리해 줘.',
+  frequencies: {
+    once: '한 번만',
+    hourly: '매시간',
+    daily: '매일',
+    weekdays: '평일',
+    weekly: '매주',
+    monthly: '매월',
+    custom: '사용자 지정'
+  },
+  at: '시각',
+  onDay: '날짜',
+  customPlaceholder: 'every 2 hours',
+  customHint: '“every 2 hours” 또는 “every monday 9am”처럼 간단한 문구로 입력해 주세요.',
+  customHintDeveloper: '“every 2 hours” 같은 간단한 문구나 “0 9 * * 1-5” 같은 크론 표현식으로 입력해 주세요.',
+  everyRunKept: '모든 실행 결과는 실행 기록에도 보관돼요',
+  nothingSelected: '아무것도 선택하지 않아도 결과는 실행 기록에 저장돼요.',
+  agentChat: agent => `${agent} 에이전트와 채팅`,
+  needsHomeChannel: '먼저 기본 채널을 설정해 주세요',
+  noChannels: '이 에이전트에 연결된 메시지 채널이 아직 없어요.',
+  instructionRequired: '에이전트가 할 일을 입력해 주세요.',
+  scheduleRequired: '실행 시간을 선택해 주세요.',
+  schedule: {
+    once: (date, time) => `한 번만, ${date} ${time}`,
+    hourly: '매시간',
+    hourlyAt: minute => `매시간 ${minute}분`,
+    daily: time => `매일 ${time}`,
+    weekdays: time => `월요일~금요일 ${time}`,
+    weekly: (day, time) => `매주 ${day} ${time}`,
+    monthly: (day, time) => `매월 ${day}일 ${time}`,
+    everyMinutes: count => `${count}분마다`,
+    everyHours: count => `${count}시간마다`,
+    everyDays: count => `${count}일마다`,
+    custom: '사용자 지정 일정'
+  },
+  askInChatPrompt: '다음 작업을 수행하는 루틴을 만들어 줘: ',
+  railAttention: count => `확인이 필요한 루틴 ${count}개`,
+  frequency: '반복 주기',
+  selectFrequency: '반복 주기 선택',
+  lastRan: '마지막 실행',
+  nextRunLabel: '다음 실행',
+  notScheduled: '예약 없음',
+  missedRunsHint: 'Hermes가 실행 중이 아닐 때 놓친 실행을 어떻게 처리할지 정해요.',
+  aboutField: label => `${label} 정보`,
+  runColumns: { when: '시각', duration: '소요 시간', outcome: '결과' },
+  loadingMoreRuns: '실행 기록 더 불러오는 중…',
+  newestRuns: count => `최근 실행 ${count}건을 표시하고 있어요.`,
+  deleteConfirm: '이 루틴을 삭제할까요?',
+  deleteConfirmHint: '실행 기록도 함께 삭제돼요.',
+  keepIt: '유지',
+  deleted: name => `“${name}” 루틴을 삭제했어요.`,
+  deleteFailed: name => `“${name}” 루틴을 삭제하지 못했어요. 일시 중지된 상태로 목록에 남아 있어요.`,
+  undoFailed: name => `“${name}” 루틴은 복원되었지만 다시 시작하지 못했어요. 일시 중지된 상태예요.`,
+  createTitle: '새 루틴 만들기',
+  editTitle: name => `“${name}” 편집`,
+  startFrom: '시작 방식',
+  blank: '빈 루틴',
+  blankHint: '직접 새 루틴 만들기',
+  template: '템플릿',
+  templateHint: '템플릿에서 선택',
+  searchTemplates: '템플릿 검색',
+  noTemplates: '일치하는 템플릿이 없어요.',
+  templatesFailed: '템플릿을 불러오지 못했어요.',
+  templateCategories: { daily: '매일', weekly: '매주', email: '이메일', general: '일반' },
+  fromTemplate: title => `템플릿 기반: ${title}`,
+  agentLocked: '루틴을 만든 뒤에는 에이전트를 바꿀 수 없어요.',
+  optional: '(선택)',
+  firstRun: when => `첫 실행: ${when}`,
+  runsOnce: when => `1회 실행: ${when}`,
+  createInChat: '채팅에서 만들기',
+  saveRoutine: '루틴 저장 및 업데이트',
+  agentRoutinesHint: '루틴은 루틴 페이지에서 만들고 수정할 수 있어요.',
+  openRoutines: '루틴 열기'
+}
+
 const COPY: Record<BundledLocale, RoutinesCopy> = { en, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function routinesCopy(locale: string): RoutinesCopy {
+  if (locale === 'ko') {
+    return KO_COPY
+  }
+
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }
 

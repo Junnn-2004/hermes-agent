@@ -85,6 +85,19 @@ const COPY: Record<BundledLocale, RedesignNavigationCopy> = {
   }
 }
 
+const KO_COPY: RedesignNavigationCopy = {
+  accountPlan: '계정 및 요금제',
+  gateways: '머신',
+  sessions: '채팅 및 기록',
+  about: '정보 및 업데이트',
+  agentSettings: '에이전트 설정',
+  agentSettingsDescription: '에이전트별 모델, 안전, 메모리 등'
+}
+
 export function redesignNavigationCopy(locale: string): RedesignNavigationCopy {
+  if (locale === 'ko') {
+    return KO_COPY
+  }
+
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }

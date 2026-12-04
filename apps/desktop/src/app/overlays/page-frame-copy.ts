@@ -83,8 +83,20 @@ const COPY: Record<BundledLocale, PageFrameCopy> = {
   }
 }
 
+const KO_COPY: PageFrameCopy = {
+  agentsDescription: '이 기기와 연결된 머신의 모든 에이전트예요. 하나를 열어 설정을 확인하고 바꿀 수 있어요.',
+  libraryDescription: '모든 채팅에서 에이전트가 만든 이미지, 파일, 링크를 한곳에 모았어요.',
+  messagingDescription: '평소 쓰는 채팅 앱에서 에이전트와 대화하고, 누가 대화할 수 있는지 정할 수 있어요.',
+  schedulesDescription: '에이전트가 일정에 따라 실행하는 작업이에요. 루틴 내용은 해당 에이전트 설정에서 바꿀 수 있어요.',
+  webhooksTitle: '웹훅'
+}
+
 export function usePageFrameCopy(): PageFrameCopy {
   const { locale } = useI18n()
+
+  if (locale === 'ko') {
+    return KO_COPY
+  }
 
   return COPY[isBundledLocale(locale) ? locale : 'en']
 }
