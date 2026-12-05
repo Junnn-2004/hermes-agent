@@ -325,12 +325,11 @@ const KO_COPY: typeof copy.en = {
   disconnected: '연결 끊김'
 }
 
+export const agentSettingsCopy = (locale: string) =>
+  locale === 'ko' ? KO_COPY : isBundledLocale(locale) ? copy[locale] : copy.en
+
 export function useAgentSettingsCopy() {
   const { locale } = useI18n()
 
-  if (locale === 'ko') {
-    return KO_COPY
-  }
-
-  return isBundledLocale(locale) ? copy[locale] : copy.en
+  return agentSettingsCopy(locale)
 }

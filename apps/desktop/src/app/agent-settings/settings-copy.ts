@@ -612,9 +612,7 @@ const KO_GENERAL: GeneralCopy = {
     '에이전트를 지정하지 않고 새 채팅을 시작할 때 사용해요. 변경하려면 다른 에이전트를 기본으로 설정하세요.'
 }
 
-export function useAgentSettingsEditorCopy() {
-  const { locale } = useI18n()
-
+export const agentSettingsEditorCopy = (locale: string) => {
   if (locale === 'ko') {
     return { ...KO_COPY, duplicate: KO_DUPLICATE, generalPage: KO_GENERAL }
   }
@@ -622,4 +620,10 @@ export function useAgentSettingsEditorCopy() {
   const bundled = isBundledLocale(locale) ? locale : 'en'
 
   return { ...copy[bundled], duplicate: duplicate[bundled], generalPage: general[bundled] }
+}
+
+export function useAgentSettingsEditorCopy() {
+  const { locale } = useI18n()
+
+  return agentSettingsEditorCopy(locale)
 }

@@ -507,7 +507,6 @@ export const koExtGeneral: TranslationOverrides = {
     link: '링크',
     attachTipSimple: paste => `파일을 끌어다 놓거나 붙여넣으세요(${paste})`,
     attachTipAdvanced: '@로 파일 참조, /로 명령 입력',
-    approvalsOff: '승인 꺼짐',
     moreOptions: '추가 옵션',
     changeModel: '모델 변경',
     queuedForRun: '대기 중 · 현재 실행이 끝나면 전송됩니다'
