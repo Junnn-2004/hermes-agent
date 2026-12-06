@@ -112,7 +112,7 @@ def _side_agent(authority, policy, live, task_id, **overrides):
         # Its own session in the owning profile's store, like the sidecar's ``bg_*`` rows.
         session_id=task_id, platform=policy.platform, persistence=authority.persistence,
         fallback_model=refresh_fallback() if callable(refresh_fallback) else None,
-        load_soul_identity=not policy.ignore_rules, skip_memory=policy.ignore_rules,
+        load_soul_identity=not policy.ignore_rules, skip_memory=policy.skip_memory,
         side_agent=True)
     kwargs.update(overrides)
     return AIAgent(**kwargs)

@@ -13,7 +13,7 @@ from persistence.core.errors import AuthorityRefusal
 logger = logging.getLogger(__name__)
 
 CREATE_FIELDS = frozenset({'request_id', 'source', 'cwd', 'model', 'toolsets',
-                           'provider', 'base_url', 'reasoning', 'max_turns', 'ignore_rules', 'api_key', 'editor',
+                           'provider', 'base_url', 'reasoning', 'max_turns', 'ignore_rules', 'skip_memory', 'api_key', 'editor',
                            'yolo', 'safe_mode', 'ignore_user_config',
                            'skills', 'checkpoints', 'accept_hooks', 'pass_session_id', 'follow_profile_config',
                            'service_tier', 'cwd_explicit', 'run_budget', 'verbose', 'row_cwd', 'project_id',
@@ -317,7 +317,13 @@ class LocalSessionPolicy:
 
     @property
     def ignore_rules(self):
-        return self.safe_mode or json.loads(self.request_json).get('ignore_rules', False)
+        return self.safe_mode or (json.loads(self.request_json or '{}').get('ignore_rules') is True)
+
+    @property
+    def skip_memory(self):
+        """Skip profile persistent memory (MEMORY.md/USER.md and external memory provider) while
+        still allowing SOUL.md and workspace context files when ``ignore_rules`` is False."""
+        return bool(self.ignore_rules) or (json.loads(self.request_json or '{}').get('skip_memory') is True)
 
     @property
     def yolo(self):
@@ -631,7 +637,7 @@ def _apply_launch_overrides(params, config):
                         or url.username or url.password or url.query or url.fragment):
                     _refuse('base_url', 'must be an http(s) URL without credentials, query or fragment')
             config.setdefault('model', {})[key] = value
-    bad_flag = next((flag for flag in ('ignore_rules', 'yolo', 'checkpoints', 'accept_hooks', 'pass_session_id',
+    bad_flag = next((flag for flag in ('ignore_rules', 'skip_memory', 'yolo', 'checkpoints', 'accept_hooks', 'pass_session_id',
                                       'follow_profile_config', 'cwd_explicit', 'verbose')
                      if flag in params and type(params[flag]) is not bool), None)
     if bad_flag:

@@ -36,6 +36,7 @@ class CanonicalCreateParams(ProfileParams):
     reasoning: str | None = None
     max_turns: int | str | None = None
     ignore_rules: bool = False
+    skip_memory: bool = False
     yolo: bool = False
     safe_mode: bool = False
     ignore_user_config: bool = False

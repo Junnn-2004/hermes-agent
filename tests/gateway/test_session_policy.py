@@ -518,3 +518,44 @@ def test_verbose_is_a_frozen_launch_option(tmp_path):
     assert build_policy(dict(cwd=str(tmp_path)), {}).verbose is False
     with pytest.raises(AuthorityRefusal, match='invalid_params'):
         build_policy(dict(cwd=str(tmp_path), verbose='yes'), {})
+
+
+def test_skip_memory_is_a_frozen_launch_option(tmp_path):
+    """`skip_memory` isolates persistent memory without disabling SOUL.md or workspace rules."""
+    from dataclasses import asdict, replace
+    import json
+    from gateway.session_policy import CREATE_FIELDS, build_policy, restore_policy
+    from persistence.core.errors import AuthorityRefusal
+    from tui_gateway.contracts.registry import CANONICAL_METHODS, canonical_param_problems
+
+    assert 'skip_memory' in CREATE_FIELDS
+    contract = CANONICAL_METHODS['session.create']
+    assert canonical_param_problems(contract, {'request_id': 'r', 'source': 'gui', 'skip_memory': True}) == []
+    assert contract.params.model_validate({'skip_memory': True}).skip_memory is True
+
+    default_policy = build_policy(dict(cwd=str(tmp_path)), {})
+    assert default_policy.skip_memory is False
+    assert default_policy.ignore_rules is False
+
+    isolated = build_policy(dict(cwd=str(tmp_path), ignore_rules=False, skip_memory=True), {})
+    assert isolated.skip_memory is True
+    assert isolated.ignore_rules is False
+    assert json.loads(isolated.request_json)['skip_memory'] is True
+
+    restored = restore_policy(asdict(isolated))
+    assert restored == isolated and restored.skip_memory is True and restored.ignore_rules is False
+
+    # ignore_rules and safe_mode still imply skip_memory even when skip_memory is omitted.
+    assert build_policy(dict(cwd=str(tmp_path), ignore_rules=True), {}).skip_memory is True
+    assert build_policy(dict(cwd=str(tmp_path), safe_mode=True), {}).skip_memory is True
+
+    # Defensive strict-bool & empty/null request_json handling on stored policies.
+    for raw_request in ('{"skip_memory": null}', '{"skip_memory": "false"}', '{"skip_memory": "true"}', '{}', '', None):
+        edge = replace(default_policy, request_json=raw_request)
+        assert edge.skip_memory is False
+        assert edge.ignore_rules is False
+    assert replace(default_policy, safe_mode=True, request_json='').skip_memory is True
+
+    for bad in (1, 'yes', None):
+        with pytest.raises(AuthorityRefusal, match='invalid_params'):
+            build_policy(dict(cwd=str(tmp_path), skip_memory=bad), {})

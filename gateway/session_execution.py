@@ -53,6 +53,12 @@ class GatewaySessionAgentMixin:
             return False
         return bool((platforms_cfg.get(platform_key) or {}).get("skip_context_files"))
 
+    def _skip_memory(self) -> bool:
+        """Session-level memory opt-out (``skip_memory`` or ``ignore_rules`` on LocalSessionPolicy)."""
+        from gateway.session_policy import policy_for_source
+        policy = policy_for_source(self._runner, self._ctx.source)
+        return bool(policy and policy.skip_memory)
+
     def _cached_sid_is_dead(self, cache_lock, cache) -> tuple:
         """(peeked cached session_id, is_dead) — checked OUTSIDE the cache lock. "cached sid != current
         sid" normally means an intentional switch (reuse), but the routing-key self-heal yields the same
@@ -186,7 +192,7 @@ class GatewaySessionAgentMixin:
             skip_context_files=skip_context_files,
             # Keep the persona even with minimal context: soul identity is one small file.
             load_soul_identity=not bool(policy and policy.ignore_rules),
-            skip_memory=bool(policy and policy.ignore_rules),
+            skip_memory=bool(policy and policy.skip_memory),
             pass_session_id=bool(policy and policy.pass_session_id),
             # A local session's frozen budget (`--run-budget` / its profile's agent.run_budget_seconds);
             # None leaves the agent reading the owner's config, as before.
@@ -205,12 +211,14 @@ class GatewaySessionAgentMixin:
         ctx = self._ctx
         runner = self._runner
         skip_context_files = self._skip_context_files(platform_key)
+        skip_memory = self._skip_memory()
         sig = runner._agent_config_signature(
             turn_route["model"], turn_route["runtime"], ctx.enabled_toolsets, combined_ephemeral,
             cache_keys=runner._extract_cache_busting_config(ctx.user_config),
             user_id=getattr(ctx.source, "user_id", None),
             user_id_alt=getattr(ctx.source, "user_id_alt", None),
             skip_context_files=skip_context_files,
+            skip_memory=skip_memory,
         )
         cache_lock = getattr(runner, "_agent_cache_lock", None)
         cache = getattr(runner, "_agent_cache", None)

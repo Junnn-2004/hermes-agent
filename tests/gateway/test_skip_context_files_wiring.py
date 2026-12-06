@@ -51,3 +51,41 @@ class TestSkipContextFilesSignature:
             skip_context_files=False,
         )
         assert sig_default == sig_false
+
+
+class TestSkipMemorySignature:
+    """A toggled skip_memory must invalidate the agent cache."""
+
+    RUNTIME = {"provider": "openrouter", "base_url": "", "api_mode": ""}
+
+    def test_signature_differs_when_toggled(self):
+        sig_off = GatewayRunner._agent_config_signature(
+            "claude-sonnet-4", self.RUNTIME, [], "",
+            skip_memory=False,
+        )
+        sig_on = GatewayRunner._agent_config_signature(
+            "claude-sonnet-4", self.RUNTIME, [], "",
+            skip_memory=True,
+        )
+        assert sig_off != sig_on
+
+    def test_signature_stable_when_unchanged(self):
+        sig_a = GatewayRunner._agent_config_signature(
+            "claude-sonnet-4", self.RUNTIME, [], "",
+            skip_memory=True,
+        )
+        sig_b = GatewayRunner._agent_config_signature(
+            "claude-sonnet-4", self.RUNTIME, [], "",
+            skip_memory=True,
+        )
+        assert sig_a == sig_b
+
+    def test_default_matches_explicit_false(self):
+        sig_default = GatewayRunner._agent_config_signature(
+            "claude-sonnet-4", self.RUNTIME, [], "",
+        )
+        sig_false = GatewayRunner._agent_config_signature(
+            "claude-sonnet-4", self.RUNTIME, [], "",
+            skip_memory=False,
+        )
+        assert sig_default == sig_false
