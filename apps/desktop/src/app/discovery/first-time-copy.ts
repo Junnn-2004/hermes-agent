@@ -1667,7 +1667,13 @@ const KO_COPY: FirstTimeCopy = {
     footnote: '탐색 영역 아무 곳이나 클릭하면 닫혀요. 알림에서 다시 열 수 있어요.',
     signUp: '회원가입',
     lookAround: '둘러보기',
-    start: '작업 시작하기'
+    start: '작업 시작하기',
+    webApp: {
+      title: 'Hermes는 브라우저에서도 쓸 수 있어요',
+      body: '휴대폰을 포함한 어떤 브라우저에서도 클라우드 머신의 에이전트를 열 수 있어요.',
+      open: '브라우저에서 열기',
+      dismiss: '닫기'
+    }
   },
   tray: {
     signUp: {
@@ -1687,8 +1693,8 @@ const KO_COPY: FirstTimeCopy = {
     }
   },
   landing: {
-    eyebrowPortal: 'Hermes Portal',
     title: 'Hermes에 오신 것을 환영해요',
+    titlePortal: 'Hermes Portal에 오신 것을 환영해요',
     signUp: '가입하고 시작하기',
     placeholderIdeas: 'Hermes에게 작업을 맡겨 보세요',
     placeholderRetired: '에이전트에게 작업을 맡겨 보세요',

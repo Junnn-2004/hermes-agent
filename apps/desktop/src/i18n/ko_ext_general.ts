@@ -480,9 +480,9 @@ export const koExtGeneral: TranslationOverrides = {
     wakeWordHint: phrase => `"${phrase}"이라고 말해 시작하세요`,
     messageHermes: 'Hermes에게 메시지 보내기',
     portalPlaceholders: [
-      'Hermes에게 무엇이든 물어보세요',
-      'Hermes에게 작업을 맡겨 보세요',
-      'Hermes로 자동화해 보세요'
+      agent => `${agent}에게 무엇이든 물어보세요`,
+      agent => `${agent}에게 작업을 맡겨 보세요`,
+      agent => `${agent}로 자동화해 보세요`
     ],
     talkToHermes: 'Hermes와 말하기',
     dictate: '음성 입력',

@@ -306,7 +306,6 @@ const KO_COPY: typeof copy.en = {
   approvals: '접근',
   approvalMode: '승인 모드',
   recent: '최근 활동',
-  noSessions: '최근 채팅이 없어요',
   openAgent: '에이전트 열기',
   openAgentDescription: '이 에이전트를 열어 개요를 확인하고 설정을 변경해요.',
   unavailable: '사용할 수 없음',

@@ -39,6 +39,8 @@ export const KO_CANONICAL_GROUP: CanonicalGroupMessages = {
   ...KO_GROUP_REASONS,
   roomStopped: '중지 요청됨',
   roomDisbanded: '그룹이 해체됐어요',
+  memberAdded: '{name}이(가) 그룹 대화에 추가됐어요',
+  memberRemoved: '{name}이(가) 그룹 대화에서 제외됐어요',
   authorityLost: '그룹 소유권이 변경됐어요',
   workLimitReached: '그룹 작업 한도에 도달했어요',
   turnFailed: '차례 실행 실패',
@@ -227,7 +229,10 @@ export const KO_CANONICAL_GROUP: CanonicalGroupMessages = {
   peerJoinConnect: '{name}이(가) 참여하지 않았어요. 실행 중인 컴퓨터에 연결한 뒤 다시 시도를 눌러 주세요.',
   peerStartWithout: '{name} 없이 새 그룹 대화 시작',
   peerStartWithoutConfirm:
-    '나머지 봇으로 새 그룹 대화를 시작해요. 새 멤버가 모두 참여하고 기존 멤버 전원이 중지와 접근 권한 취소를 확인한 뒤에만 기존 그룹이 종료돼요. 둘 중 하나라도 실패하면 두 그룹 대화가 모두 유지돼요. 이전 메시지는 복사되지 않아요. 생성 후 이 작업을 다시 실행하면 또 다른 그룹 대화가 만들어져요.'
+    '나머지 봇으로 새 그룹 대화를 시작해요. 새 멤버가 모두 참여하고 기존 멤버 전원이 중지와 접근 권한 취소를 확인한 뒤에만 기존 그룹이 종료돼요. 둘 중 하나라도 실패하면 두 그룹 대화가 모두 유지돼요. 이전 메시지는 복사되지 않아요. 생성 후 이 작업을 다시 실행하면 또 다른 그룹 대화가 만들어져요.',
+  deleteGroupChat: '그룹 대화 삭제…',
+  moreActions: '추가 작업',
+  noPurpose: '목적이나 공유 메모 추가'
 }
 
 export const KO_CROSS_GATEWAY: CrossGatewayGroupMessages = {
@@ -346,6 +351,11 @@ export const KO_GROUP_CHAT: GroupChatMessages = {
     `“${group}”을(를) 참여 봇에서 제거하고 공유 그룹 대화 기록을 지워요. 봇과 개별 대화는 그대로 유지돼요.`,
   memberSizeError: max => `그룹 대화에는 봇 2~${max}개가 필요해요`,
   manageMembers: '멤버 관리',
+  remoteMemberLocked: '다른 게이트웨이 · 이 그룹 대화에 유지돼요',
+  memberNameConflict: '이 이름 또는 핸들은 이미 이 그룹 대화에서 사용 중이에요.',
+  memberUnavailable: '더 이상 사용할 수 없어요. 저장하려면 선택을 해제하거나 돌아올 때까지 기다려 주세요.',
+  memberEditBusy: '멤버를 편집하기 전에 현재 그룹 대화 작업을 끝내거나 중지해 주세요.',
+  memberEditFailed: '그룹 대화 멤버를 저장하지 못했어요. 다시 시도해 주세요.',
   saveMembers: '멤버 저장',
   deleted: group => `그룹 “${group}”을(를) 삭제했어요`,
   globalCount: count => `전체 그룹 대화 ${count}개`,

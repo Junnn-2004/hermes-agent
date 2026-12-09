@@ -76,7 +76,10 @@ const copy = {
 
 const KO_COPY: StatusBarCopy = {
   collapse: '상태 표시줄 접기',
-  open: '상태 표시줄 열기'
+  open: '상태 표시줄 열기',
+  resetOrder: '순서 초기화',
+  reorderInstructions:
+    '이 항목을 이동하려면 Space 또는 Enter 키를 누르세요. 화살표 키로 이동하고, Space 또는 Enter 키로 내려놓거나, Escape 키로 취소하세요.'
 }
 
 export function usePortalStatusBarCopy(): StatusBarCopy {

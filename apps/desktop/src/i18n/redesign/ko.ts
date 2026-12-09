@@ -339,10 +339,6 @@ export const koRedesign: RedesignOverlay = {
       sshDesc: 'SSH로 머신에 연결합니다.',
       remoteTitle: '원격 머신',
       remoteAuthHint: '호스팅 머신은 OAuth 또는 사용자 이름과 비밀번호를 사용하며, 자체 호스팅 머신은 세션 토큰을 사용할 수 있습니다.',
-      cloudSavedTitle: '저장된 Cloud 머신',
-      cloudSavedDesc:
-        '기본값을 바꾸지 않고 저장된 머신을 사용합니다. 인스턴스를 추가하려면 아래에서 로그인하세요. 이름과 로그인은 저장된 연결 목록에서 관리할 수 있습니다.',
-      cloudUseSaved: '머신 사용',
       probing: '이 머신의 인증 방식을 확인하는 중…',
       authSignedInPassword:
         '이 머신은 사용자 이름과 비밀번호를 사용합니다. 로그인되어 있으며 세션이 자동으로 갱신됩니다.',
@@ -734,7 +730,11 @@ export const koRedesign: RedesignOverlay = {
     newSessionIn: label => `${label}에서 새 채팅`
   },
   composer: {
-    portalPlaceholders: ['Hermes에게 무엇이든 물어보세요', 'Hermes에게 작업을 맡겨 보세요', 'Hermes와 함께 루틴을 만들어 보세요'],
+    portalPlaceholders: [
+      agent => `${agent}에게 무엇이든 물어보세요`,
+      agent => `${agent}에게 작업을 맡겨 보세요`,
+      agent => `${agent}와 함께 루틴을 만들어 보세요`
+    ],
     voiceEngineChained: '음성 인식 + 에이전트 음성',
     voiceEngineLive: 'GPT-Live(전이중, 에이전트에 위임)',
     commandDescs: {

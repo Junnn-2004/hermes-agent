@@ -97,6 +97,7 @@ const COPY: Record<BundledLocale, RedesignNavigationCopy> = {
 
 const KO_COPY: RedesignNavigationCopy = {
   accountPlan: '계정 및 요금제',
+  models: '모델',
   gateways: '머신',
   sessions: '채팅 및 기록',
   about: '정보 및 업데이트',

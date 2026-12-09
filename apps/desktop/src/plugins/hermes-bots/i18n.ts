@@ -508,7 +508,9 @@ const ko: BotsMessages = {
     modelSwitchFailed: '모델을 바꾸지 못했습니다',
     newDescription: '자체 메모리, 스킬, 대화를 가진 이름 있는 팀원입니다. 다른 에이전트에게 메시지를 보낼 수 있습니다.',
     name: '이름',
+    nameHint: '이 이름으로 @핸들이 만들어집니다(예: inbox-triage).',
     title: '제목',
+    titleHint: '선택 사항입니다. 대화에서 이름 대신 표시됩니다.',
     description: '설명',
     createOn: '만들 위치',
     general: '일반',
@@ -674,6 +676,7 @@ const ko: BotsMessages = {
     openReasonTimeout: name => `${name}의 응답이 너무 오래 걸렸습니다 — 다시 시도하세요.`,
     openGateways: '게이트웨이 열기',
     chatEmpty: '메시지를 보내 대화를 시작하세요.',
+    chatEmptyAsk: name => `${name}에게 어떤 작업을 맡겨 볼까요?`,
     kickoff: '안녕하세요. 자기소개를 해 주세요!'
   },
   avatar: {
