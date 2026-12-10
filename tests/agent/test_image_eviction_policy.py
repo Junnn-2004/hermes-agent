@@ -341,3 +341,303 @@ def test_retirement_is_latched_when_an_upload_leaves_the_request(tmp_path, monke
     before = kept(oversized)
     assert len(before) == OUTBOUND_IMAGE_LIMIT - IMAGE_EVICTION_BATCH
     assert kept(None) == before
+
+
+def test_generic_custom_route_still_defaults_to_16_images():
+    """Unconfigured custom / loopback endpoints keep CUSTOM_ROUTE_IMAGE_LIMIT (16) for vLLM safety."""
+    from types import SimpleNamespace
+    from agent.image_eviction_policy import (
+        CUSTOM_ROUTE_IMAGE_LIMIT,
+        outbound_image_limit_for_agent,
+        resolve_configured_max_images_per_prompt,
+    )
+
+    cfg = {
+        "model": {
+            "default": "deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+            "provider": "deepseek-maya",
+            "base_url": "http://127.0.0.1:18142/v1",
+        },
+        "providers": {
+            "deepseek-maya": {
+                "base_url": "http://127.0.0.1:18142/v1",
+                "models": {
+                    "deepseek-v4.1-flash-1017-exl3-eaq290-maya": {
+                        "context_length": 1048576,
+                        "supports_vision": True,
+                        "max_images": 64,
+                    }
+                },
+            }
+        },
+    }
+    # A different local vLLM endpoint must NOT inherit deepseek-maya's 64-image cap.
+    assert resolve_configured_max_images_per_prompt(
+        cfg, "custom", "Qwen/Qwen2.5-VL", requested_provider="custom", base_url="http://127.0.0.1:8000/v1", environ={}
+    ) is None
+    vllm_agent = SimpleNamespace(
+        provider="custom",
+        requested_provider="custom",
+        model="Qwen/Qwen2.5-VL",
+        base_url="http://127.0.0.1:8000/v1",
+        _model_max_images_per_prompt={},
+        _max_images_per_prompt=None,
+    )
+    assert outbound_image_limit_for_agent(vllm_agent) == CUSTOM_ROUTE_IMAGE_LIMIT == 16
+
+    # At 17 images, generic custom route evicts a batch so vLLM stays <= 16.
+    shrunk = _png_data_url(1484, 836)
+    msgs = _screenshot_tool_messages(17, shrunk)
+    pruned = evict_stale_outbound_tool_images(msgs, limit=outbound_image_limit_for_agent(vllm_agent))
+    assert pruned == IMAGE_EVICTION_BATCH
+    assert sum(1 for m in msgs if any(p.get("type") == "image_url" for p in m["content"])) == 17 - IMAGE_EVICTION_BATCH
+
+
+def test_configured_max_images_resolution_precedence_and_validation():
+    """Config resolution order, aliases, base_url fallback, scoping, and invalid-value rejection."""
+    from types import SimpleNamespace
+    from agent.image_eviction_policy import (
+        CUSTOM_ROUTE_IMAGE_LIMIT,
+        outbound_image_limit_for_agent,
+        resolve_configured_max_images_per_prompt,
+    )
+
+    cfg = {
+        "model": {
+            "default": "deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+            "provider": "deepseek-maya",
+            "base_url": "http://127.0.0.1:18142/v1",
+            "max_images": 40,
+        },
+        "vision": {"max_images": 30},
+        "providers": {
+            "deepseek-maya": {
+                "base_url": "http://127.0.0.1:18142/v1",
+                "max_images": 48,
+                "models": {
+                    "deepseek-v4.1-flash-1017-exl3-eaq290-maya": {
+                        "supports_vision": True,
+                        "max_images": 64,
+                    },
+                    "alias-model": {
+                        "max_images_per_prompt": 72,
+                    },
+                },
+            }
+        },
+    }
+
+    # 1. Env override beats everything.
+    assert resolve_configured_max_images_per_prompt(
+        cfg, "custom", "deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+        requested_provider="deepseek-maya", base_url="http://127.0.0.1:18142/v1",
+        environ={"HERMES_MAX_IMAGES_PER_PROMPT": "96"},
+    ) == 96
+
+    # 2. Per-model max_images beats provider-level, model-level, and vision-level.
+    assert resolve_configured_max_images_per_prompt(
+        cfg, "custom", "deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+        requested_provider="deepseek-maya", base_url="http://127.0.0.1:18142/v1", environ={},
+    ) == 64
+
+    # 2b. Per-model max_images_per_prompt alias works, and base_url matches even when requested_provider omitted.
+    assert resolve_configured_max_images_per_prompt(
+        cfg, "custom", "alias-model",
+        requested_provider="", base_url="http://127.0.0.1:18142/v1/", environ={},
+    ) == 72
+
+    # 3. Provider-level max_images applies to another model on the same provider.
+    assert resolve_configured_max_images_per_prompt(
+        cfg, "custom", "other-maya-model",
+        requested_provider="deepseek-maya", base_url="http://127.0.0.1:18142/v1", environ={},
+    ) == 48
+
+    # 4. model.max_images is scoped to the configured default route only (does not leak to another route).
+    cfg_model_only = {
+        "model": {
+            "default": "deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+            "provider": "deepseek-maya",
+            "base_url": "http://127.0.0.1:18142/v1",
+            "max_images": 50,
+        }
+    }
+    assert resolve_configured_max_images_per_prompt(
+        cfg_model_only, "custom", "deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+        requested_provider="deepseek-maya", base_url="http://127.0.0.1:18142/v1", environ={},
+    ) == 50
+    assert resolve_configured_max_images_per_prompt(
+        cfg_model_only, "openrouter", "anthropic/claude-sonnet-4",
+        requested_provider="openrouter", base_url="https://openrouter.ai/api/v1", environ={},
+    ) is None
+
+    # 5. vision.max_images acts as global fallback when set.
+    assert resolve_configured_max_images_per_prompt(
+        {"vision": {"max_images": 32}}, "custom", "any", environ={},
+    ) == 32
+
+    # 6. Invalid values (bool, <= 0, non-int string) are ignored and fall back to 16 on custom routes.
+    for bad in (True, False, 0, -4, "auto", "²", 12.5, None):
+        bad_cfg = {
+            "providers": {
+                "deepseek-maya": {
+                    "base_url": "http://127.0.0.1:18142/v1",
+                    "models": {"m": {"max_images": bad}},
+                }
+            }
+        }
+        assert resolve_configured_max_images_per_prompt(
+            bad_cfg, "custom", "m", requested_provider="deepseek-maya", environ={},
+        ) is None
+
+    # 7. Dynamic 4xx-learned cap still overrides a higher configured _max_images_per_prompt (fail-safe).
+    agent = SimpleNamespace(
+        provider="custom",
+        model="deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+        base_url="http://127.0.0.1:18142/v1",
+        _max_images_per_prompt=64,
+        _model_max_images_per_prompt={("custom", "deepseek-v4.1-flash-1017-exl3-eaq290-maya"): 12},
+    )
+    assert outbound_image_limit_for_agent(agent) == 12
+    agent._model_max_images_per_prompt.clear()
+    assert outbound_image_limit_for_agent(agent) == 64
+    agent._max_images_per_prompt = None
+    assert outbound_image_limit_for_agent(agent) == CUSTOM_ROUTE_IMAGE_LIMIT
+
+
+def test_configured_max_images_keeps_18_24_and_64_images_with_zero_eviction_and_evicts_at_65():
+    """With max_images=64, 18/24/64 images suffer 0 evictions (preserving refs & KV prefix); 65 evicts 1 batch."""
+    shrunk = _png_data_url(1484, 836)
+    for count in (18, 24, 64):
+        msgs = _screenshot_tool_messages(count, shrunk)
+        retired: set[str] = set()
+        pruned = evict_stale_outbound_tool_images(msgs, retired, limit=64)
+        assert pruned == 0, f"expected 0 evictions for {count} <= 64 images"
+        assert not retired
+        assert "[screenshot removed to save context]" not in str(msgs)
+        assert sum(1 for m in msgs if any(p.get("type") == "image_url" for p in m["content"])) == count
+
+    msgs_65 = _screenshot_tool_messages(65, shrunk)
+    retired_65: set[str] = set()
+    pruned_65 = evict_stale_outbound_tool_images(msgs_65, retired_65, limit=64)
+    assert pruned_65 == IMAGE_EVICTION_BATCH
+    assert len(retired_65) == IMAGE_EVICTION_BATCH
+    assert sum(1 for m in msgs_65 if any(p.get("type") == "image_url" for p in m["content"])) == 65 - IMAGE_EVICTION_BATCH
+
+
+def test_config_yaml_and_runtime_lifecycle_wire_max_images_without_eviction(tmp_path, monkeypatch, caplog):
+    """End-to-end config.yaml load + provider normalization + fallback/restore lifecycle + zero eviction."""
+    import logging
+    from types import SimpleNamespace
+    import hermes_yaml as yaml
+    from agent.agent_runtime_helpers import _apply_primary_runtime_fields
+    from agent.image_eviction_policy import (
+        CUSTOM_ROUTE_IMAGE_LIMIT,
+        outbound_image_limit_for_agent,
+        resolve_configured_max_images_per_prompt,
+    )
+    from agent.primary_runtime_snapshot import _build_primary_runtime_snapshot, _snapshot_primary_runtime
+    from agent.route_binding import _resolve_fallback_max_images
+    from hermes_cli.config import load_config_readonly
+    from hermes_cli.config_providers import _normalize_custom_provider_entry, get_compatible_custom_providers
+
+    cfg = {
+        "model": {
+            "default": "deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+            "provider": "deepseek-maya",
+            "base_url": "http://127.0.0.1:18142/v1",
+            "api_mode": "chat_completions",
+            "api_key": "local",
+        },
+        "providers": {
+            "deepseek-maya": {
+                "base_url": "http://127.0.0.1:18142/v1",
+                "api_key": "local",
+                "api_mode": "chat_completions",
+                "default_model": "deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+                "models": {
+                    "deepseek-v4.1-flash-1017-exl3-eaq290-maya": {
+                        "context_length": 1048576,
+                        "supports_vision": True,
+                        "max_images": 64,
+                    }
+                },
+            }
+        },
+    }
+    (tmp_path / "config.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.delenv("HERMES_MAX_IMAGES_PER_PROMPT", raising=False)
+
+    with caplog.at_level(logging.WARNING, logger="hermes_cli.config_providers"):
+        loaded = load_config_readonly()
+        _ = get_compatible_custom_providers(loaded)
+        norm = _normalize_custom_provider_entry(
+            {"base_url": "http://127.0.0.1:18142/v1", "max_images": 64}, provider_key="deepseek-maya"
+        )
+    assert norm is not None and norm["max_images"] == 64
+    assert not caplog.records, f"unexpected config_providers warnings: {[r.getMessage() for r in caplog.records]}"
+
+    resolved = resolve_configured_max_images_per_prompt(
+        loaded,
+        "custom",
+        "deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+        requested_provider="deepseek-maya",
+        base_url="http://127.0.0.1:18142/v1",
+    )
+    assert resolved == 64
+
+    agent = SimpleNamespace(
+        model="deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+        provider="custom",
+        requested_provider="deepseek-maya",
+        base_url="http://127.0.0.1:18142/v1",
+        api_mode="chat_completions",
+        api_key="local",
+        request_overrides={},
+        runtime_capabilities={},
+        _client_kwargs={},
+        _use_prompt_caching=False,
+        _use_native_cache_layout=False,
+        _reasoning_echo_flag=False,
+        _model_max_images_per_prompt={},
+        _max_images_per_prompt=resolved,
+        context_compressor=SimpleNamespace(
+            model="deepseek-v4.1-flash-1017-exl3-eaq290-maya",
+            base_url="http://127.0.0.1:18142/v1",
+            api_key="local",
+            provider="custom",
+            api_mode="chat_completions",
+            context_length=1048576,
+            threshold_tokens=524288,
+        ),
+    )
+    _snapshot_primary_runtime(agent)
+    assert agent._primary_runtime["max_images_per_prompt"] == 64
+    assert _build_primary_runtime_snapshot(agent, "chat_completions")["max_images_per_prompt"] == 64
+    assert outbound_image_limit_for_agent(agent) == 64
+
+    # Simulate 4 reference images + 20 preview screenshots = 24 tool-result images (exceeds old 16 cap).
+    shrunk = _png_data_url(1484, 836)
+    msgs = _screenshot_tool_messages(24, shrunk)
+    retired: set[str] = set()
+    pruned = evict_stale_outbound_tool_images(msgs, retired, limit=outbound_image_limit_for_agent(agent))
+    assert pruned == 0
+    assert not retired
+    assert [m["tool_call_id"] for m in msgs[:4]] == ["call_0", "call_1", "call_2", "call_3"]
+    assert "[screenshot removed to save context]" not in str(msgs)
+
+    # Fallback to an unconfigured local vLLM route must NOT inherit deepseek-maya's 64-image cap.
+    fallback_cap = _resolve_fallback_max_images(
+        {"provider": "custom", "model": "Qwen/Qwen2.5-VL"}, "custom", "Qwen/Qwen2.5-VL", "http://127.0.0.1:8000/v1"
+    )
+    assert fallback_cap is None
+    agent.model, agent.provider, agent.requested_provider = "Qwen/Qwen2.5-VL", "custom", "custom"
+    agent.base_url = "http://127.0.0.1:8000/v1"
+    agent._max_images_per_prompt = fallback_cap
+    assert outbound_image_limit_for_agent(agent) == CUSTOM_ROUTE_IMAGE_LIMIT == 16
+
+    # Restoring primary runtime after fallback must restore max_images_per_prompt=64.
+    _apply_primary_runtime_fields(agent, agent._primary_runtime)
+    assert agent._max_images_per_prompt == 64
+    assert outbound_image_limit_for_agent(agent) == 64
+

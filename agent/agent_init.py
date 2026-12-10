@@ -2120,6 +2120,7 @@ def init_agent(
     # Routes that rejected image content / named reasoning keys; build_api_request strips those from wire copies only.
     agent._image_rejecting_models = set()
     agent._model_max_images_per_prompt = {}  # (provider, model) -> max images per prompt
+    agent._max_images_per_prompt = None  # configured per-model/provider cap (or None for policy default)
     agent._reasoning_rejecting_routes = {}  # (provider, host, model) -> rejected reasoning keys
     # Models whose Anthropic organization answered a fast request with a fast-mode limit of 0;
     # agent.fast_mode stops sending ``speed`` to them for the rest of the session.
@@ -2159,6 +2160,14 @@ def init_agent(
     cs = _parse_compression_config(agent, _agent_cfg)
     _config_context_length, _custom_providers, _effective_context_length, _model_cfg = _resolve_context_length(
         agent, _agent_cfg, base_url
+    )
+    from agent.image_eviction_policy import resolve_configured_max_images_per_prompt
+    agent._max_images_per_prompt = resolve_configured_max_images_per_prompt(
+        _agent_cfg,
+        agent.provider,
+        agent.model,
+        requested_provider=agent.requested_provider,
+        base_url=agent.base_url,
     )
     _build_context_engine(agent, _agent_cfg, cs, _custom_providers, _effective_context_length, session_db,
                           persistence=persistence)

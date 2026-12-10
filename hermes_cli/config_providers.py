@@ -121,7 +121,8 @@ _KNOWN_PROVIDER_KEYS = {
     "provider",
     "name", "api", "url", "base_url", "api_key", "key_env", "api_key_env", "key_cmd",
     "api_mode", "transport", "model", "default_model", "models", "models_discovered",
-    "context_length", "rate_limit_delay", "request_timeout_seconds", "stale_timeout_seconds",
+    "context_length", "max_images", "max_images_per_prompt",
+    "rate_limit_delay", "request_timeout_seconds", "stale_timeout_seconds",
     "discover_models", "extra_body", "extra_headers", "capabilities", "ssl_ca_cert", "ssl_verify",
     "catalog_provider", "session_affinity_header",
     "gemini_api"}  # read by the gemini provider plugin (which Gemini API a model's calls use)
@@ -264,8 +265,10 @@ def _normalize_custom_provider_entry(
             if isinstance(key, str) and isinstance(value, bool)})
 
     for field, ok in (
-        ("context_length", lambda v: isinstance(v, int) and v > 0),
-        ("rate_limit_delay", lambda v: isinstance(v, (int, float)) and v >= 0),
+        ("context_length", lambda v: isinstance(v, int) and not isinstance(v, bool) and v > 0),
+        ("max_images", lambda v: isinstance(v, int) and not isinstance(v, bool) and v > 0),
+        ("max_images_per_prompt", lambda v: isinstance(v, int) and not isinstance(v, bool) and v > 0),
+        ("rate_limit_delay", lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0),
         ("discover_models", lambda v: isinstance(v, (bool, str))),
     ):
         if ok(entry.get(field)):
@@ -297,6 +300,7 @@ def _custom_provider_entry_to_provider_config(
     provider_entry: dict[str, Any] = {"api": normalized["base_url"]}
     for field in (
         "name", "api_key", "key_env", "key_cmd", "models", "models_discovered", "context_length",
+        "max_images", "max_images_per_prompt",
         "rate_limit_delay", "discover_models", "extra_body", "extra_headers",
         "session_affinity_header", "ssl_ca_cert", "ssl_verify", "catalog_provider"):
         if field in normalized:

@@ -36,8 +36,9 @@ dimensions as unsafe, so a payload this module cannot measure keeps today's stri
 from __future__ import annotations
 
 import base64
+import os
 import struct
-from typing import Any, Iterable, Optional, Sequence
+from typing import Any, Iterable, Mapping, Optional, Sequence
 
 OUTBOUND_IMAGE_LIMIT = 20
 # Default per-request image block ceiling for custom / local loopback OpenAI-compatible routes
@@ -148,12 +149,203 @@ def outbound_image_block_limit(many_image_safe: bool) -> int:
     return OUTBOUND_IMAGE_HARD_LIMIT if many_image_safe else OUTBOUND_IMAGE_LIMIT
 
 
+_MAX_IMAGES_CONFIG_KEYS = ("max_images", "max_images_per_prompt")
+_MAX_IMAGES_ENV_VAR = "HERMES_MAX_IMAGES_PER_PROMPT"
+
+
+def _parse_positive_int(raw: Any) -> Optional[int]:
+    """Return a positive integer from config/env, rejecting bools, floats, <= 0, and junk."""
+    if isinstance(raw, bool) or raw is None:
+        return None
+    if isinstance(raw, int):
+        return raw if raw > 0 else None
+    if isinstance(raw, str):
+        text = raw.strip()
+        if text.isascii() and text.isdigit():
+            val = int(text)
+            return val if val > 0 else None
+    return None
+
+
+def _pick_max_images_key(mapping: Any) -> Optional[int]:
+    if not isinstance(mapping, Mapping):
+        return None
+    for key in _MAX_IMAGES_CONFIG_KEYS:
+        val = _parse_positive_int(mapping.get(key))
+        if val is not None:
+            return val
+    return None
+
+
+def _normalize_url_for_match(url: Any) -> str:
+    if not isinstance(url, str):
+        return ""
+    return url.strip().rstrip("/").lower()
+
+
+def _model_entry_lookup(models_cfg: Any, model: str) -> Optional[Mapping[str, Any]]:
+    if not model:
+        return None
+    target = model.strip().lower()
+    if isinstance(models_cfg, Mapping):
+        direct = models_cfg.get(model)
+        if isinstance(direct, Mapping):
+            return direct
+        for key, val in models_cfg.items():
+            if isinstance(key, str) and key.strip().lower() == target and isinstance(val, Mapping):
+                return val
+    elif isinstance(models_cfg, list):
+        for item in models_cfg:
+            if not isinstance(item, Mapping):
+                continue
+            item_id = item.get("id") or item.get("name")
+            if isinstance(item_id, str) and item_id.strip().lower() == target:
+                return item
+    return None
+
+
+def _provider_entries_for_route(
+    cfg: Mapping[str, Any],
+    provider: str,
+    model: str,
+    *,
+    requested_provider: str = "",
+    base_url: str = "",
+) -> list[Mapping[str, Any]]:
+    """Return config provider mappings matching the active route, most-specific first."""
+    candidates: list[str] = []
+    for raw in (requested_provider, provider):
+        name = str(raw or "").strip().lower()
+        if not name:
+            continue
+        if name not in candidates:
+            candidates.append(name)
+        if name.startswith("custom:") and name[len("custom:"):]:
+            bare = name[len("custom:"):]
+            if bare not in candidates:
+                candidates.append(bare)
+
+    norm_base = _normalize_url_for_match(base_url)
+    norm_model = str(model or "").strip().lower()
+    model_cfg = cfg.get("model") if isinstance(cfg.get("model"), Mapping) else {}
+    cfg_default_provider = str(model_cfg.get("provider") or "").strip().lower()
+    cfg_default_model = str(model_cfg.get("default") or "").strip().lower()
+    if (
+        not norm_base
+        and (not candidates or candidates == ["custom"])
+        and cfg_default_provider
+        and (not cfg_default_model or not norm_model or norm_model == cfg_default_model)
+    ):
+        if cfg_default_provider not in candidates:
+            candidates.append(cfg_default_provider)
+
+    matched: list[Mapping[str, Any]] = []
+    seen_ids: set[int] = set()
+
+    def _add(entry: Any) -> None:
+        if isinstance(entry, Mapping) and id(entry) not in seen_ids:
+            seen_ids.add(id(entry))
+            matched.append(entry)
+
+    providers_cfg = cfg.get("providers")
+    providers_map = providers_cfg if isinstance(providers_cfg, Mapping) else {}
+    providers_lower = {
+        str(k).strip().lower(): v
+        for k, v in providers_map.items()
+        if isinstance(k, str) and isinstance(v, Mapping)
+    }
+    legacy_raw = cfg.get("custom_providers")
+    legacy_entries = [e for e in legacy_raw if isinstance(e, Mapping)] if isinstance(legacy_raw, list) else []
+
+    for name in candidates:
+        if name in providers_lower:
+            _add(providers_lower[name])
+        for entry in legacy_entries:
+            if str(entry.get("name") or "").strip().lower() == name:
+                _add(entry)
+
+    if norm_base:
+        for entry in providers_lower.values():
+            if any(_normalize_url_for_match(entry.get(k)) == norm_base for k in ("base_url", "url", "api")):
+                _add(entry)
+        for entry in legacy_entries:
+            if any(_normalize_url_for_match(entry.get(k)) == norm_base for k in ("base_url", "url", "api")):
+                _add(entry)
+
+    return matched
+
+
+def resolve_configured_max_images_per_prompt(
+    cfg: Optional[Mapping[str, Any]],
+    provider: str = "",
+    model: str = "",
+    *,
+    requested_provider: str = "",
+    base_url: str = "",
+    environ: Optional[Mapping[str, str]] = None,
+) -> Optional[int]:
+    """Resolve an explicit configured per-request image ceiling from env or ``config.yaml``.
+
+    Precedence (first positive integer wins; bools and ``<= 0`` values are ignored):
+    1. ``HERMES_MAX_IMAGES_PER_PROMPT`` environment variable.
+    2. ``providers.<name>.models.<model>.max_images`` (or ``max_images_per_prompt``), matched by
+       ``requested_provider`` / ``provider`` or exact ``base_url`` (plus legacy ``custom_providers``).
+    3. ``providers.<name>.max_images`` (or ``max_images_per_prompt``) on the matched provider.
+    4. ``model.max_images`` (or ``max_images_per_prompt``), scoped to the configured default route.
+    5. ``vision.max_images`` (or ``max_images_per_prompt``).
+
+    Returns ``None`` when unconfigured so ``outbound_image_limit_for_agent`` keeps its safe defaults
+    (``CUSTOM_ROUTE_IMAGE_LIMIT`` = 16 for generic custom/loopback routes, default policy otherwise).
+    """
+    env = os.environ if environ is None else environ
+    env_val = _parse_positive_int(env.get(_MAX_IMAGES_ENV_VAR))
+    if env_val is not None:
+        return env_val
+    if not isinstance(cfg, Mapping):
+        return None
+
+    matched_providers = _provider_entries_for_route(
+        cfg, provider, model, requested_provider=requested_provider, base_url=base_url
+    )
+    for entry in matched_providers:
+        per_model = _model_entry_lookup(entry.get("models"), model)
+        val = _pick_max_images_key(per_model)
+        if val is not None:
+            return val
+    for entry in matched_providers:
+        val = _pick_max_images_key(entry)
+        if val is not None:
+            return val
+
+    model_cfg = cfg.get("model") if isinstance(cfg.get("model"), Mapping) else {}
+    top_model_val = _pick_max_images_key(model_cfg)
+    if top_model_val is not None:
+        norm_model = str(model or "").strip().lower()
+        norm_base = _normalize_url_for_match(base_url)
+        norm_req = str(requested_provider or provider or "").strip().lower()
+        cfg_default_model = str(model_cfg.get("default") or "").strip().lower()
+        cfg_default_base = _normalize_url_for_match(model_cfg.get("base_url"))
+        cfg_default_provider = str(model_cfg.get("provider") or "").strip().lower()
+        model_ok = not cfg_default_model or not norm_model or norm_model == cfg_default_model
+        base_ok = not cfg_default_base or not norm_base or norm_base == cfg_default_base
+        provider_ok = (
+            not cfg_default_provider
+            or norm_req in ("", "custom", cfg_default_provider, f"custom:{cfg_default_provider}")
+            or (bool(norm_base) and bool(cfg_default_base) and norm_base == cfg_default_base)
+        )
+        if model_ok and base_ok and provider_ok:
+            return top_model_val
+
+    return _pick_max_images_key(cfg.get("vision"))
+
+
 def outbound_image_limit_for_agent(agent: Any) -> Optional[int]:
     """Per-request image-block cap for ``agent``, or ``None`` for the default policy ceiling.
 
     Precedence:
     1. A limit learned dynamically from an upstream 4xx (``agent._model_max_images_per_prompt``).
-    2. An explicit per-agent override (``agent._max_images_per_prompt``).
+    2. An explicit per-agent override (``agent._max_images_per_prompt`` — populated from config/env
+       by :func:`resolve_configured_max_images_per_prompt` or set directly).
     3. ``CUSTOM_ROUTE_IMAGE_LIMIT`` (16) for ``custom`` / local loopback OpenAI-compatible routes
        (vLLM's default ``--limit-mm-per-prompt {"image":16}``).
     """

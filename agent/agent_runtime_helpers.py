@@ -692,6 +692,7 @@ def _apply_primary_runtime_fields(agent, rt: dict[str, Any]) -> None:
         agent._transport_cache.clear()
     agent.api_key = rt["api_key"]
     agent._reasoning_echo_flag = rt.get("reasoning_echo_flag", False)
+    agent._max_images_per_prompt = rt.get("max_images_per_prompt")
     agent.request_overrides = dict(rt.get("request_overrides") or {})
     agent._client_kwargs = dict(rt["client_kwargs"])
 
@@ -1611,7 +1612,7 @@ def _apply_switched_provider_request_overrides(agent, new_provider):
 _SWITCH_SNAPSHOT_FIELDS = (
     "model", "provider", "requested_provider", "base_url", "api_mode", "api_key", "client",
     "_anthropic_client", "_anthropic_api_key", "_anthropic_base_url", "_is_anthropic_oauth",
-    "_config_context_length", "_reasoning_echo_flag", "runtime_capabilities",
+    "_config_context_length", "_max_images_per_prompt", "_reasoning_echo_flag", "runtime_capabilities",
     "_credential_pool", "_credential_pool_entry_id", *ROUTE_VERDICT_FIELDS,
 )
 _MISSING = object()
@@ -1750,8 +1751,9 @@ def _build_switched_client(agent, new_provider, api_key, base_url, api_mode, new
 
 def _swap_switch_runtime(agent, new_model, new_provider, api_key, base_url, api_mode, old_provider, old_norm, new_norm) -> None:
     """Swap identity/transport fields, reload the pool, rebuild the client (rolled back by the caller on error)."""
-    # Clear the per-config override so the new model's context window is re-resolved.
+    # Clear the per-config overrides so the new model's own limits are re-resolved.
     agent._config_context_length = None
+    agent._max_images_per_prompt = None
     agent.model = new_model
     agent.provider = agent.requested_provider = new_provider
     # Re-read reasoning_echo so the flag reflects the new primary model (see _reasoning_echo_opt_in).
@@ -1798,6 +1800,14 @@ def _resolve_switch_context_length(agent, snapshot):
         from hermes_cli.config import get_compatible_custom_providers, load_config
         from agent.context_pin import configured_context_length_for_runtime
         switch_cfg = load_config()
+        from agent.image_eviction_policy import resolve_configured_max_images_per_prompt
+        agent._max_images_per_prompt = resolve_configured_max_images_per_prompt(
+            switch_cfg,
+            agent.provider,
+            agent.model,
+            requested_provider=agent.requested_provider,
+            base_url=agent.base_url,
+        )
         custom_providers = get_compatible_custom_providers(switch_cfg)
         # The durable ``model.context_length`` pin is re-read from live config (never carried over
         # blindly, never simply dropped): the destination IS the configured default route -> keep the

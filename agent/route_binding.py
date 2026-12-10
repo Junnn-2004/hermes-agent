@@ -102,6 +102,7 @@ def bind_route_entry(agent: Any, entry: dict[str, Any], provider: str, model: st
     agent._config_context_length = None
     agent.model, agent.provider, agent.requested_provider = model, provider, provider
     agent.base_url, agent.api_mode = base_url, api_mode
+    agent._max_images_per_prompt = _resolve_fallback_max_images(entry, provider, model, base_url)
     # reasoning_content echo opt-in travels with the active provider; restore_primary_runtime reverts it.
     agent._reasoning_echo_flag = bool(entry.get("reasoning_echo", False))
     if hasattr(agent, "_transport_cache"):
@@ -139,10 +140,30 @@ def bind_route_entry(agent: Any, entry: dict[str, Any], provider: str, model: st
     return old_model, old_provider
 
 
+def _resolve_fallback_max_images(entry: dict[str, Any], provider: str, model: str, base_url: str) -> Optional[int]:
+    """Re-resolve configured max-images cap for a fallback route so the primary's cap never leaks."""
+    from agent.image_eviction_policy import _pick_max_images_key, resolve_configured_max_images_per_prompt
+
+    env_val = resolve_configured_max_images_per_prompt({}, provider, model, requested_provider=provider, base_url=base_url)
+    if env_val is not None:
+        return env_val
+    entry_val = _pick_max_images_key(entry)
+    if entry_val is not None:
+        return entry_val
+    try:
+        from hermes_cli.config import load_config_readonly
+        cfg = load_config_readonly()
+    except Exception:  # health: allow BLE001 -- fallback activation must survive config errors
+        cfg = {}
+    return resolve_configured_max_images_per_prompt(
+        cfg, provider, model, requested_provider=provider, base_url=base_url
+    )
+
+
 # Set by ``bind_route_entry`` before the client install and not covered by the route snapshot.
 _INSTALL_ROLLBACK_FIELDS = (
-    "_explicit_route_api_key", "_explicit_route_entry", "_config_context_length", "_reasoning_echo_flag",
-    "_route_pool_choice", "_credential_pool", "_credential_pool_entry_id",
+    "_explicit_route_api_key", "_explicit_route_entry", "_config_context_length", "_max_images_per_prompt",
+    "_reasoning_echo_flag", "_route_pool_choice", "_credential_pool", "_credential_pool_entry_id",
 )
 
 
